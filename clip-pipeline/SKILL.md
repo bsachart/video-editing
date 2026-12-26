@@ -28,4 +28,4 @@ description: >-
 - Track source seconds used per source and generate the on-screen credit list.
 
 ## Post-processing requests
-Reframe, captions, punch-ins, silence trim, loudness normalization, context/source cards, and data charts. Agents request these in `post_process`; code applies them.
+Reframe, captions, punch-ins, silence trim, loudness normalization, context/source cards, data charts, and frame-locked audio (see [audio.md](./audio.md)). Agents request these in `post_process`; code applies them.

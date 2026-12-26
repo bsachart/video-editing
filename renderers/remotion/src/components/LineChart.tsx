@@ -60,7 +60,7 @@ export const LineChart: React.FC<LineChartProps> = ({
   referenceLine,
   callout,
   annotations = [],
-  audioFile = "audio/line-riser-7s.wav",
+  audioFile = null,
 }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();

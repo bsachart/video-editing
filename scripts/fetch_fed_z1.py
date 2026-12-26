@@ -81,6 +81,7 @@ def build_foreign_share() -> None:
             "startLabel": f"2000: {start['value']:.1f}%",
             "deltaLabel": f"+{delta:.0f} pp",
         },
+        "audioFile": "audio/01-foreign-share.wav",
         "series": [{"role": "ink", "points": points}],
     }
     write_json(ROOT / "projects/2026-12-citadel-foreign-ownership/props-share.json", props)
@@ -159,6 +160,7 @@ def build_household_cash() -> None:
         "annotations": [
             {"x": peak["x"], "value": peak["value"], "label": f"{int(peak['x'])} peak: {peak['value']:.1f}%"}
         ],
+        "audioFile": "audio/04-household-cash.wav",
         "series": [{"role": "ink", "points": points}],
     }
     write_json(ROOT / "projects/2026-12-citadel-household-cash/props.json", props)
@@ -193,6 +195,7 @@ def build_household_equities_nw() -> None:
         "annotations": [
             {"x": dotcom["x"], "value": dotcom["value"], "label": f"2000 peak: {dotcom['value']:.1f}%"}
         ],
+        "audioFile": "audio/03-household-equities-nw.wav",
         "series": [{"role": "ink", "points": points}],
     }
     write_json(ROOT / "projects/2026-12-citadel-household-equities-nw/props.json", props)

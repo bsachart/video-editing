@@ -55,7 +55,7 @@ export const StackedAreaZoom: React.FC<StackedAreaZoomProps> = ({
   years,
   xTicks,
   layers,
-  audioFile = "audio/zoom-riser-11s.wav",
+  audioFile = null,
 }) => {
   const frame = useCurrentFrame();
   const { durationInFrames, fps } = useVideoConfig();
