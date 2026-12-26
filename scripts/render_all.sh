@@ -38,7 +38,4 @@ echo "==> 4. Rendering animated MP4s..."
 npx remotion render LineChart "$ROOT/output/01-foreign-share.mp4" \
   --props="$ROOT/projects/2026-12-citadel-foreign-ownership/props-share.json"
 
-npx remotion render MorphingBar "$ROOT/output/07-net-worth-q1-q3.mp4" \
-  --props="$ROOT/projects/2026-12-citadel-net-worth-q1-q3/props.json"
-
 echo "==> Done! Outputs in $ROOT/output/"

@@ -142,9 +142,6 @@ export const ChartFrame: React.FC<ChartFrameProps> = ({
         }}
       >
         <span>{sourceLine}</span>
-        <span style={{ fontVariantNumeric: "tabular-nums" }}>
-          citadelsecurities.com
-        </span>
       </div>
     </AbsoluteFill>
   );

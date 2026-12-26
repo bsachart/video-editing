@@ -67,9 +67,10 @@ export const LineChart: React.FC<LineChartProps> = ({
   if (validSeries.length === 0) return null;
 
   const isMulti = validSeries.length > 1;
+  const hasDeltaBracket = Boolean(callout?.deltaLabel);
   const PLOT = {
     left: PLOT_LEFT,
-    right: isMulti ? 650 : 700,
+    right: isMulti ? 650 : hasDeltaBracket ? 700 : 824,
     top: PLOT_TOP,
     bottom: PLOT_BOTTOM,
   };
