@@ -2,7 +2,7 @@ import React from "react";
 import { Composition } from "remotion";
 import { LineChart, LineChartProps } from "./components/LineChart";
 import { DivergingBar, DivergingBarProps } from "./components/DivergingBar";
-import { WaterfallCluster, WaterfallClusterProps } from "./components/WaterfallCluster";
+import { HorizontalBarTable, HorizontalBarTableProps } from "./components/HorizontalBarTable";
 import { StackedAreaZoom, StackedAreaZoomProps } from "./components/StackedAreaZoom";
 import { THEME } from "./theme";
 
@@ -61,26 +61,26 @@ const DEFAULT_DIVERGING_PROPS: DivergingBarProps = {
   ],
 };
 
-const DEFAULT_WATERFALL_PROPS: WaterfallClusterProps = {
-  title: "Millennials and the top 1% grew net worth ~11% in 2026; the bottom 20% grew 1%",
-  subtitle: "Quarter-over-quarter bridge to cumulative YTD net worth change, Q1–Q3 2026",
+const DEFAULT_BAR_TABLE_PROPS: HorizontalBarTableProps = {
+  title: "Millennials and the top 1% grew net worth ~11% through Q3 2026; the bottom 20% grew 1%",
+  subtitle: "Net worth change, Q1–Q3 2026",
   source: {
     publisher: "Citadel Securities",
     date: "Dec 2026",
     underlying_data: "Federal Reserve DFA",
   },
-  stepLabels: ["Q1", "Q2", "Q3"],
-  yMin: 0,
-  yMax: 14,
-  yTicks: [0, 4, 8, 12],
-  benchmarkLine: { value: 11.8, label: "S&P 500 YTD +11.8%" },
-  groups: [
-    { label: "All households", sublabel: "U.S. average", qoq: [0.4, 8.1, -0.7], isBenchmark: true },
-    { label: "Millennials", qoq: [2.4, 8.9, -0.2] },
-    { label: "Top 1%", qoq: [0.1, 11.7, -1.1] },
-    { label: "Income 20–40%", qoq: [0.7, 4.7, -0.3] },
-    { label: "Under 40", qoq: [0.8, 5.5, -1.3] },
-    { label: "Bottom 20%", qoq: [1.0, -0.7, 0.7] },
+  columnLabels: ["Q1", "Q2", "Q3"],
+  xMax: 13,
+  xTicks: [0, 4, 8, 12],
+  benchmarkLine: { value: 11.8, label: "S&P 500 +11.8%" },
+  footnote: "Quarterly changes compound and may not sum to the YTD total.",
+  rows: [
+    { label: "Millennials", qoq: [2.4, 8.9, -0.2], role: "accent" },
+    { label: "Top 1%", qoq: [0.1, 11.7, -1.1], role: "accent" },
+    { label: "All households", sublabel: "U.S. benchmark", qoq: [0.4, 8.1, -0.7], role: "benchmark" },
+    { label: "Income 20–40%", qoq: [0.7, 4.7, -0.3], role: "muted" },
+    { label: "Under 40", qoq: [0.8, 5.5, -1.3], role: "muted" },
+    { label: "Bottom 20%", qoq: [1.0, -0.7, 0.7], role: "callout" },
   ],
 };
 
@@ -106,13 +106,13 @@ export const RemotionRoot: React.FC = () => {
         defaultProps={DEFAULT_DIVERGING_PROPS}
       />
       <Composition
-        id="WaterfallCluster"
-        component={WaterfallCluster}
+        id="HorizontalBarTable"
+        component={HorizontalBarTable}
         durationInFrames={1}
         fps={THEME.canvas.fps}
         width={THEME.canvas.width}
         height={THEME.canvas.height}
-        defaultProps={DEFAULT_WATERFALL_PROPS}
+        defaultProps={DEFAULT_BAR_TABLE_PROPS}
       />
       <Composition
         id="StackedAreaZoom"
