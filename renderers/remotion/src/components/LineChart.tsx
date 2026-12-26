@@ -1,5 +1,5 @@
 import React from "react";
-import { useCurrentFrame, useVideoConfig } from "remotion";
+import { Audio, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { ChartFrame, SourceAttribution } from "./ChartFrame";
 import { THEME, clamp01, easeOutCubic, lerp } from "../theme";
 
@@ -37,6 +37,7 @@ export interface LineChartProps {
     deltaLabel?: string;
   };
   annotations?: LineAnnotation[];
+  audioFile?: string | null;
 }
 
 const W = 928;
@@ -59,6 +60,7 @@ export const LineChart: React.FC<LineChartProps> = ({
   referenceLine,
   callout,
   annotations = [],
+  audioFile = "audio/line-riser-7s.wav",
 }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
@@ -146,6 +148,7 @@ export const LineChart: React.FC<LineChartProps> = ({
 
   return (
     <ChartFrame title={title} subtitle={subtitle} source={source}>
+      {audioFile ? <Audio src={staticFile(audioFile)} /> : null}
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
         <defs>
           <linearGradient id="areaFade" x1="0" y1="0" x2="0" y2="1">

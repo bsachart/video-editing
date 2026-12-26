@@ -7,6 +7,9 @@ REMOTION="$ROOT/renderers/remotion"
 echo "==> 1. Fetching official Federal Reserve Z.1 data from FRED..."
 python3 "$ROOT/scripts/fetch_fed_z1.py"
 
+echo "==> 1b. Generating frame-locked copyright-free audio tracks..."
+python3 "$ROOT/scripts/generate_audio.py"
+
 echo "==> 2. Installing Remotion dependencies (if needed)..."
 cd "$REMOTION"
 if [ ! -d node_modules ]; then

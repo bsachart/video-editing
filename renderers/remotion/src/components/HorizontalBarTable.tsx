@@ -285,8 +285,8 @@ export const HorizontalBarTable: React.FC<HorizontalBarTableProps> = ({
                   row.role === "accent"
                     ? THEME.colors.accent
                     : row.role === "muted"
-                    ? THEME.colors.muted
-                    : THEME.colors.ink
+                      ? THEME.colors.muted
+                      : THEME.colors.ink
                 }
                 fontSize={21}
                 fontWeight={700}
@@ -319,8 +319,8 @@ export const HorizontalBarTable: React.FC<HorizontalBarTableProps> = ({
                         q < 0
                           ? THEME.colors.negative
                           : row.role === "muted"
-                          ? THEME.colors.muted
-                          : THEME.colors.ink
+                            ? THEME.colors.muted
+                            : THEME.colors.ink
                       }
                       fontSize={19}
                       fontWeight={q < 0 ? 700 : 500}

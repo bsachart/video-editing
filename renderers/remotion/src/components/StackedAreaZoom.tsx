@@ -1,5 +1,5 @@
 import React from "react";
-import { useCurrentFrame, useVideoConfig } from "remotion";
+import { Audio, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { ChartFrame, SourceAttribution } from "./ChartFrame";
 import { THEME, clamp01, easeOutCubic, lerp } from "../theme";
 
@@ -20,6 +20,7 @@ export interface StackedAreaZoomProps {
   years: number[];
   xTicks: number[];
   layers: CohortLayer[];
+  audioFile?: string | null;
 }
 
 const W = 928;
@@ -54,6 +55,7 @@ export const StackedAreaZoom: React.FC<StackedAreaZoomProps> = ({
   years,
   xTicks,
   layers,
+  audioFile = "audio/zoom-riser-11s.wav",
 }) => {
   const frame = useCurrentFrame();
   const { durationInFrames, fps } = useVideoConfig();
@@ -183,6 +185,7 @@ export const StackedAreaZoom: React.FC<StackedAreaZoomProps> = ({
       source={source}
       badge={layers[activeStage].cumulativeBadge}
     >
+      {audioFile ? <Audio src={staticFile(audioFile)} /> : null}
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
         <defs>
           <clipPath id="plotClip">
