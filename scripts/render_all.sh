@@ -34,7 +34,7 @@ npx remotion still LineChart "$ROOT/output/05-etf-vs-mutual.png" \
 npx remotion still DivergingBar "$ROOT/output/06-net-issuance.png" \
   --frame=419 --props="$ROOT/projects/2026-12-citadel-net-issuance/props.json"
 
-npx remotion still ClusteredBar "$ROOT/output/07-net-worth-q1-q3.png" \
+npx remotion still WaterfallCluster "$ROOT/output/07-net-worth-q1-q3.png" \
   --frame=0 --props="$ROOT/projects/2026-12-citadel-net-worth-q1-q3/props-cumulative.json"
 
 npx remotion still StackedAreaZoom "$ROOT/output/08-wealth-cohorts-final.png" \
