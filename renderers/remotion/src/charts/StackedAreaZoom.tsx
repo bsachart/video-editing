@@ -1,6 +1,6 @@
 import React, { useId } from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { CHART_VIEWBOX, DataRole, THEME, roleColor } from "../theme";
+import { CHART_VIEWBOX, DataRole, getPalette, roleColor } from "../theme";
 import {
   TIMING,
   clamp01,
@@ -54,6 +54,7 @@ export const StackedAreaZoom: React.FC<StackedAreaZoomProps> = ({
   const frame = useCurrentFrame();
   const { durationInFrames, fps } = useVideoConfig();
   const clipId = useId();
+  const colors = getPalette(frameProps.palette);
 
   if (years.length < 2 || layers.length === 0) return null;
 
@@ -171,7 +172,7 @@ export const StackedAreaZoom: React.FC<StackedAreaZoomProps> = ({
     polygons.push({
       layer,
       idx,
-      color: roleColor(layer.role),
+      color: roleColor(layer.role, colors),
       path: `M ${topPts} L ${botPts} Z`,
       midEndY: (toY(endPrev) + toY(endCurr)) / 2,
       alpha: idx === 0 ? clamp01(beat0RevealT * 2.2) : clamp01(scale * 1.4),
@@ -206,14 +207,15 @@ export const StackedAreaZoom: React.FC<StackedAreaZoomProps> = ({
   );
   const clipY: [number, number] = [plot.top - 10, plot.bottom - 14];
 
-  // Zoomed inset box for Bottom 50% appears as soon as Bottom 50% shrinks (stage >= 1) and on stills
+  // Zoomed inset box for Bottom 50% appears only at the end, after Top 1% has landed (and on stills)
+  const isFinalStage = isStill || activeStage === layers.length - 1;
+  const insetDelayFrames = Math.round(fps * 1.15);
+  const insetFadeFrames = Math.round(fps * 0.45);
   const insetAlpha = isStill
     ? 1
-    : activeStage === 0
-      ? 0
-      : activeStage === 1
-        ? easeOutCubic(clamp01((stageT - 0.35) / 0.65))
-        : 1;
+    : isFinalStage
+      ? easeOutCubic(clamp01((localFrame - insetDelayFrames) / Math.max(1, insetFadeFrames)))
+      : 0;
   const insetLayer = layers[0];
   const insetColor = roleColor(insetLayer.role);
   const insetBox = { x: plot.left + 58, y: plot.top + 32, w: 326, h: 184 };
@@ -273,14 +275,14 @@ export const StackedAreaZoom: React.FC<StackedAreaZoomProps> = ({
         x2={plot.right}
         y1={plot.bottom}
         y2={plot.bottom}
-        stroke={THEME.colors.ink}
+        stroke={colors.ink}
         strokeWidth={1.75}
       />
       <ChartText
         x={plot.left - 14}
         y={plot.bottom + 6}
         textAnchor="end"
-        fill={THEME.colors.muted}
+        fill={colors.muted}
         fontSize={19}
         fontWeight={500}
       >
@@ -312,7 +314,7 @@ export const StackedAreaZoom: React.FC<StackedAreaZoomProps> = ({
           <ChartText
             x={insetBox.x}
             y={insetBox.y - 12}
-            fill={THEME.colors.ink}
+            fill={colors.ink}
             fontSize={16}
             fontWeight={700}
           >
@@ -327,7 +329,7 @@ export const StackedAreaZoom: React.FC<StackedAreaZoomProps> = ({
             height={insetBox.h}
             rx={4}
             fill="#FCFBF8"
-            stroke={THEME.colors.grid}
+            stroke={colors.grid}
             strokeWidth={1.25}
           />
 
@@ -341,14 +343,14 @@ export const StackedAreaZoom: React.FC<StackedAreaZoomProps> = ({
                   x2={insetBox.x + insetBox.w}
                   y1={ty}
                   y2={ty}
-                  stroke={THEME.colors.gridSoft}
+                  stroke={colors.gridSoft}
                   strokeWidth={1}
                 />
                 <ChartText
                   x={insetBox.x - 8}
                   y={ty + 5}
                   textAnchor="end"
-                  fill={THEME.colors.muted}
+                  fill={colors.muted}
                   fontSize={14}
                   fontWeight={500}
                 >
@@ -365,7 +367,7 @@ export const StackedAreaZoom: React.FC<StackedAreaZoomProps> = ({
               x={toInsetX(yr)}
               y={insetBox.y + insetBox.h + 18}
               textAnchor="middle"
-              fill={THEME.colors.muted}
+              fill={colors.muted}
               fontSize={13}
               fontWeight={500}
             >

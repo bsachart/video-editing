@@ -1082,6 +1082,20 @@ def track_03_nujazz() -> None:
         if t_a < hit_s - 0.16:
             add_velvet_shaker(drums, t_a, rng, amp=0.055, pan=-0.24)
 
+    # 4b. Special silky Rhodes bell sparkle right on the 2000 dot-com peak (30.9% @ exact 3.247s!)
+    peak_2000_s = 3.247
+    add_velvet_rhodes(
+        keys,
+        peak_2000_s,
+        1.15,
+        [587.33, 739.99, 880.00, 1174.66],  # shimmering D6/F#5/A5/D5 jazz bell chord
+        amp=0.22,
+        roll_s=0.022,
+        trem_hz=3.4,
+        atk_s=0.012,
+    )
+    add_silk_cymbal_bloom(fx, peak_2000_s, rng, amp=0.055, decay=1.8)
+
     # 5. Smooth organic Rhodes/organ harmonic swell into 5.040s (zero saw buzz, zero noise hiss!)
     add_harmonic_swell(fx, hit_s, 0.85, [293.66, 369.99, 440.00, 587.33], amp=0.16, f_start=360.0, f_end=1200.0, saw_mix=0.0)
 
