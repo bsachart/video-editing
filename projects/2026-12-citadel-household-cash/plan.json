@@ -1,0 +1,38 @@
+{
+  "id": "2026-12-citadel-household-cash",
+  "title": "U.S. household cash is back to dot-com lows (13%)",
+  "subtitle": "Household cash as a share of financial assets, Q1 1952 to Q3 2026 (%)",
+  "shape": "short",
+  "genres": ["news"],
+  "chart_type": "line",
+  "verdict": "fix",
+  "review_required": true,
+  "point": "U.S. household cash fell to 13% of financial assets in Q3 2026—down from the 1984 peak of 25.1% and lower in only 2% of quarters since 1952.",
+  "hook_line": "Everyone talks about cash on the sidelines. Household cash is actually near a 74-year low.",
+  "rules": ["P1", "P3", "P4", "SH1", "SH4", "SH6", "N4", "N7", "N8", "H4"],
+  "format": {
+    "width": 1080,
+    "height": 1080,
+    "fps": 60,
+    "duration_sec": 7
+  },
+  "source": {
+    "title": "Who Owns the Market? The Marginal Buyer in 2027",
+    "publisher": "Citadel Securities",
+    "author": "Scott Rubner",
+    "date": "2026-12",
+    "underlying_data": "Federal Reserve Financial Accounts (Z.1)",
+    "url": "https://www.citadelsecurities.com/news-and-insights/global-market-intelligence/who-owns-the-market-the-marginal-buyer-in-2027/"
+  },
+  "annotations": [
+    { "year": 1984, "label": "1984 peak: 25.1%" },
+    { "year": 2000, "label": "Dot-com low" },
+    { "year": 2026.75, "label": "Q3 2026: 13%" }
+  ],
+  "data_file": "data/household_cash_share.csv",
+  "post_process": [
+    "Animated line draw Q1 1952 to Q3 2026 with live tabular-nums tracker",
+    "Horizontal dashed reference line at 13% showing how rarely cash has been this low",
+    "Source footer readable on mobile and muted"
+  ]
+}

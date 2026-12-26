@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-citadel-net-issuance",
+  "title": "Corporate buybacks vanished for one quarter—then snapped back to -$137B",
+  "subtitle": "Nonfinancial corporate net equity issuance, Q1 2005 to Q3 2026 ($B per quarter)",
+  "shape": "short",
+  "genres": ["news"],
+  "chart_type": "diverging_bar",
+  "verdict": "fix",
+  "review_required": true,
+  "point": "After two decades of steady net buybacks, U.S. corporate net equity issuance briefly flipped positive (+$61B) before snapping back to -$137B in Q3 2026.",
+  "hook_line": "For 20 years, U.S. companies bought back shares almost every quarter. Then 2026 whipsawed.",
+  "rules": ["P1", "P3", "P4", "SH1", "SH4", "SH6", "N4", "N7", "N8", "H4"],
+  "format": {
+    "width": 1080,
+    "height": 1080,
+    "fps": 60,
+    "duration_sec": 7
+  },
+  "source": {
+    "title": "Who Owns the Market? The Marginal Buyer in 2027",
+    "publisher": "Citadel Securities",
+    "author": "Scott Rubner",
+    "date": "2026-12",
+    "underlying_data": "Federal Reserve Financial Accounts (Z.1)",
+    "url": "https://www.citadelsecurities.com/news-and-insights/global-market-intelligence/who-owns-the-market-the-marginal-buyer-in-2027/"
+  },
+  "highlights": [
+    { "quarter": "2026-Q2", "value": 61, "label": "+$61B" },
+    { "quarter": "2026-Q3", "value": -137, "label": "-$137B" }
+  ],
+  "data_file": "data/corporate_net_issuance.csv",
+  "post_process": [
+    "Sweep historical bars left-to-right in muted gray below $0 (2005-2025)",
+    "Pop the rare +$61B positive bar in dark ink, then snap -$137B in accent blue",
+    "Source footer readable on mobile and muted"
+  ]
+}

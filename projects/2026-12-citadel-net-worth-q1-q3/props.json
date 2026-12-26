@@ -1,0 +1,40 @@
+{
+  "title": "When the S&P jumped 14.9%, the bottom 20% lost net worth",
+  "subtitle": "Quarterly net worth change by U.S. household group, Q1–Q3 2026 (%)",
+  "source": {
+    "publisher": "Citadel Securities",
+    "title": "Who Owns the Market? The Marginal Buyer in 2027",
+    "date": "Dec 2026",
+    "underlying_data": "Federal Reserve DFA"
+  },
+  "groups": [
+    "All households",
+    "Bottom 20%",
+    "Income 20–40%",
+    "Under 40",
+    "Millennials",
+    "Top 1%"
+  ],
+  "yMin": -5,
+  "yMax": 15,
+  "yTicks": [-5, 0, 5, 10, 15],
+  "beats": [
+    {
+      "quarter": "Q1 2026",
+      "sp500": "−4.6%",
+      "values": [0.4, 1.0, 0.7, 0.8, 2.4, 0.1]
+    },
+    {
+      "quarter": "Q2 2026",
+      "sp500": "+14.9%",
+      "highlightIndex": 1,
+      "callout": "Top 1%: +11.7%  vs.  Bottom 20%: −0.7%",
+      "values": [8.1, -0.7, 4.7, 5.5, 8.9, 11.7]
+    },
+    {
+      "quarter": "Q3 2026",
+      "sp500": "+2.0%",
+      "values": [-0.7, 0.7, -0.3, -1.3, -0.2, -1.1]
+    }
+  ]
+}
