@@ -3,6 +3,8 @@ import { Composition } from "remotion";
 import { LineChart, LineChartProps } from "./components/LineChart";
 import { DivergingBar, DivergingBarProps } from "./components/DivergingBar";
 import { MorphingBar, MorphingBarProps } from "./components/MorphingBar";
+import { StackedAreaZoom, StackedAreaZoomProps } from "./components/StackedAreaZoom";
+import { StackedQuarterBar, StackedQuarterBarProps } from "./components/StackedQuarterBar";
 import { THEME } from "./theme";
 
 const DEFAULT_LINE_PROPS: LineChartProps = {
@@ -129,6 +131,48 @@ export const RemotionRoot: React.FC = () => {
         width={THEME.canvas.width}
         height={THEME.canvas.height}
         defaultProps={DEFAULT_MORPHING_PROPS}
+      />
+      <Composition
+        id="StackedAreaZoom"
+        component={StackedAreaZoom}
+        durationInFrames={11 * THEME.canvas.fps}
+        fps={THEME.canvas.fps}
+        width={THEME.canvas.width}
+        height={THEME.canvas.height}
+        defaultProps={{
+          title: "Who actually owns U.S. household stocks?",
+          subtitle: "Household equity & mutual fund holdings by wealth cohort, 1989–2026",
+          source: {
+            publisher: "Citadel Securities",
+            date: "Dec 2026",
+            underlying_data: "Federal Reserve DFA",
+          },
+          years: [1990, 2026],
+          xTicks: [1990, 2000, 2010, 2020],
+          layers: [],
+        } as StackedAreaZoomProps}
+      />
+      <Composition
+        id="StackedQuarterBar"
+        component={StackedQuarterBar}
+        durationInFrames={1}
+        fps={THEME.canvas.fps}
+        width={THEME.canvas.width}
+        height={THEME.canvas.height}
+        defaultProps={{
+          title: "Cumulative net worth change",
+          subtitle: "Q1–Q3 2026 (%)",
+          source: {
+            publisher: "Citadel Securities",
+            date: "Dec 2026",
+            underlying_data: "Federal Reserve DFA",
+          },
+          groups: [],
+          quarters: [],
+          yMin: -3,
+          yMax: 14,
+          yTicks: [0, 5, 10],
+        } as StackedQuarterBarProps}
       />
     </>
   );
