@@ -19,6 +19,7 @@ export interface LineAnnotation {
   x: number;
   value: number;
   label: string;
+  position?: "above" | "below";
 }
 
 export interface LineChartProps {
@@ -306,14 +307,18 @@ export const LineChart: React.FC<LineChartProps> = ({
           if (computed[0].tipXVal < ann.x) return null;
           const ax = toX(ann.x);
           const ay = toY(ann.value);
+          const isBelow = ann.position === "below";
           return (
             <g key={ann.label}>
               <circle cx={ax} cy={ay} r={4.5} fill={THEME.colors.ink} />
               <text
                 x={ax}
-                y={ay - 16}
+                y={isBelow ? ay + 26 : ay - 16}
                 textAnchor="middle"
                 fill={THEME.colors.muted}
+                stroke={THEME.colors.bg}
+                strokeWidth={4}
+                paintOrder="stroke"
                 fontSize={18}
                 fontWeight={600}
                 fontFamily={THEME.fonts.sans}

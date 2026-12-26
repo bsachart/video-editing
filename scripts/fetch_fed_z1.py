@@ -145,10 +145,11 @@ def build_household_cash() -> None:
         points.append({"x": x, "label": label, "value": pct})
 
     peak = max(points, key=lambda p: p["value"])
+    dotcom_low = min((p for p in points if 1998 <= p["x"] <= 2002), key=lambda p: p["value"])
     end = points[-1]
     props = {
         "title": f"U.S. household cash falls to {round(end['value'])}%, near a 70-year low",
-        "subtitle": "Share of household financial assets, 1952–2026",
+        "subtitle": "Cash as a share of household financial assets, 1952–2026",
         "source": SOURCE,
         "unit": "%",
         "yMin": 10,
@@ -158,7 +159,13 @@ def build_household_cash() -> None:
         "referenceLine": {"value": end["value"]},
         "callout": None,
         "annotations": [
-            {"x": peak["x"], "value": peak["value"], "label": f"{int(peak['x'])} peak: {peak['value']:.1f}%"}
+            {"x": peak["x"], "value": peak["value"], "label": f"{int(peak['x'])} peak: {peak['value']:.1f}%"},
+            {
+                "x": dotcom_low["x"],
+                "value": dotcom_low["value"],
+                "label": f"Dot-com low: {dotcom_low['value']:.1f}%",
+                "position": "below",
+            },
         ],
         "audioFile": "audio/04-household-cash.wav",
         "series": [{"role": "ink", "points": points}],
