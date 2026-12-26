@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch official Federal Reserve Z.1 series from FRED and build Remotion props JSON files."""
+"""Fetch official Federal Reserve Z.1 series from FRED and build self-describing Remotion props."""
 
 from __future__ import annotations
 
@@ -15,7 +15,6 @@ _CACHE: dict[str, dict[str, float]] = {}
 
 SOURCE = {
     "publisher": "Citadel Securities",
-    "title": "Who Owns the Market? The Marginal Buyer in 2027",
     "date": "Dec 2026",
     "underlying_data": "Federal Reserve Z.1",
 }
@@ -52,6 +51,32 @@ def write_json(path: Path, data: dict) -> None:
     print(f"Wrote {path.relative_to(ROOT)}")
 
 
+def build_diverging_bars(series_id: str, start_date: str) -> tuple[list[dict], list[str]]:
+    """Build quarterly $B diverging bar items, highlighting the latest two quarters dynamically."""
+    tx = fetch_fred(series_id)
+    dates = sorted(d for d in tx if d >= start_date)
+    bars: list[dict] = []
+    labels: list[str] = []
+    for i, d in enumerate(dates):
+        x, label = date_to_year_q(d)
+        quarter = label.split("-")[1]
+        val_b = round(tx[d] / 1000.0, 1)
+        role = "muted"
+        value_label = None
+        if i == len(dates) - 2:
+            role = "ink"
+            value_label = f"{quarter}: {'+' if val_b >= 0 else '−'}${abs(round(val_b))}B"
+        elif i == len(dates) - 1:
+            role = "accent"
+            value_label = f"{quarter}: {'+' if val_b >= 0 else '−'}${abs(round(val_b))}B"
+        bar: dict = {"x": x, "value": val_b, "role": role}
+        if value_label:
+            bar["valueLabel"] = value_label
+        bars.append(bar)
+        labels.append(label)
+    return bars, labels
+
+
 def build_foreign_share() -> None:
     row_eq = fetch_fred("BOGZ1LM263064105Q")
     all_eq = fetch_fred("BOGZ1LM893064105Q")
@@ -60,23 +85,26 @@ def build_foreign_share() -> None:
     for d in dates:
         if all_eq[d] <= 0:
             continue
-        x, label = date_to_year_q(d)
-        pct = round((row_eq[d] / all_eq[d]) * 100.0, 2)
-        points.append({"x": x, "label": label, "value": pct})
+        x, _ = date_to_year_q(d)
+        points.append({"x": x, "value": round((row_eq[d] / all_eq[d]) * 100.0, 2)})
 
     start, end = points[0], points[-1]
     delta = round(end["value"] - start["value"], 1)
     props = {
+        "chartType": "line",
+        "durationSec": 7,
+        "render": {
+            "still": "01-foreign-share.png",
+            "video": "01-foreign-share.mp4",
+        },
         "title": f"Foreign investors own {round(end['value'])}% of U.S. stocks",
         "subtitle": "Share of U.S. stock market, 2000–2026",
         "source": SOURCE,
-        "unit": "%",
+        "format": {"suffix": "%"},
         "yMin": 0,
         "yMax": 20,
         "yTicks": [0, 5, 10, 15, 20],
         "xTicks": [2005, 2010, 2015, 2020, 2025],
-        "referenceLine": None,
-        "annotations": [],
         "callout": {
             "startLabel": f"2000: {start['value']:.1f}%",
             "deltaLabel": f"+{delta:.0f} pp",
@@ -85,36 +113,22 @@ def build_foreign_share() -> None:
         "series": [{"role": "ink", "points": points}],
     }
     write_json(ROOT / "projects/2026-12-citadel-foreign-ownership/props-share.json", props)
-    print(f"  Foreign share: {start['label']}={start['value']}% -> {end['label']}={end['value']}%")
+    print(f"  Foreign share: {start['value']}% -> {end['value']}%")
 
 
 def build_foreign_purchases() -> None:
-    tx = fetch_fred("BOGZ1FU263064105Q")
-    dates = sorted(d for d in tx if d >= "2005-01-01")
-    bars = []
-    for i, d in enumerate(dates):
-        year, label = date_to_year_q(d)
-        val_b = round(tx[d] / 1000.0, 1)
-        role = "muted"
-        value_label = None
-        if i == len(dates) - 2:
-            role = "ink"
-            value_label = f"Q2: {'+' if val_b >= 0 else '−'}${abs(round(val_b))}B"
-        elif i == len(dates) - 1:
-            role = "accent"
-            value_label = f"Q3: {'+' if val_b >= 0 else '−'}${abs(round(val_b))}B"
-        bar = {"label": label, "year": year, "value": val_b, "role": role}
-        if value_label:
-            bar["valueLabel"] = value_label
-        bars.append(bar)
-
+    bars, _ = build_diverging_bars("BOGZ1FU263064105Q", "2005-01-01")
     last4_sum = round(sum(b["value"] for b in bars[-4:]))
     props = {
+        "chartType": "diverging_bar",
+        "durationSec": 7,
+        "render": {
+            "still": "02-foreign-purchases.png",
+        },
         "title": f"Foreign investors bought ${last4_sum}B of U.S. stocks in a year",
         "subtitle": "Quarterly net purchases, 2005–2026",
         "source": SOURCE,
-        "unitPrefix": "$",
-        "unitSuffix": "B",
+        "format": {"prefix": "$", "suffix": "B"},
         "yMin": -300,
         "yMax": 500,
         "yTicks": [-200, 0, 200, 400],
@@ -139,25 +153,29 @@ def build_household_cash() -> None:
     for d in dates:
         if total_fa[d] <= 0:
             continue
-        x, label = date_to_year_q(d)
+        x, _ = date_to_year_q(d)
         cash = checkable[d] + time_sav[d] + mmf[d]
-        pct = round((cash / total_fa[d]) * 100.0, 2)
-        points.append({"x": x, "label": label, "value": pct})
+        points.append({"x": x, "value": round((cash / total_fa[d]) * 100.0, 2)})
 
     peak = max(points, key=lambda p: p["value"])
     dotcom_low = min((p for p in points if 1998 <= p["x"] <= 2002), key=lambda p: p["value"])
     end = points[-1]
     props = {
+        "chartType": "line",
+        "durationSec": 7,
+        "render": {
+            "still": "04-household-cash.png",
+            "video": "04-household-cash.mp4",
+        },
         "title": f"U.S. household cash falls to {round(end['value'])}%, near a 70-year low",
         "subtitle": "Cash as a share of household financial assets, 1952–2026",
         "source": SOURCE,
-        "unit": "%",
-        "yMin": 10,
-        "yMax": 26,
-        "yTicks": [10, 15, 20, 25],
+        "format": {"suffix": "%"},
+        "yMin": 0,
+        "yMax": 28,
+        "yTicks": [0, 5, 10, 15, 20, 25],
         "xTicks": [1960, 1970, 1980, 1990, 2000, 2010, 2020],
         "referenceLine": {"value": end["value"]},
-        "callout": None,
         "annotations": [
             {"x": peak["x"], "value": peak["value"], "label": f"{int(peak['x'])} peak: {peak['value']:.1f}%"},
             {
@@ -171,7 +189,7 @@ def build_household_cash() -> None:
         "series": [{"role": "ink", "points": points}],
     }
     write_json(ROOT / "projects/2026-12-citadel-household-cash/props.json", props)
-    print(f"  Household cash: peak={peak['label']} ({peak['value']}%), latest={end['label']} ({end['value']}%)")
+    print(f"  Household cash: peak={peak['value']}%, latest={end['value']}%")
 
 
 def build_household_equities_nw() -> None:
@@ -182,23 +200,26 @@ def build_household_equities_nw() -> None:
     for d in dates:
         if nw[d] <= 0:
             continue
-        x, label = date_to_year_q(d)
-        pct = round((eq[d] / nw[d]) * 100.0, 2)
-        points.append({"x": x, "label": label, "value": pct})
+        x, _ = date_to_year_q(d)
+        points.append({"x": x, "value": round((eq[d] / nw[d]) * 100.0, 2)})
 
     dotcom = max((p for p in points if 1998 <= p["x"] <= 2002), key=lambda p: p["value"])
     end = points[-1]
     props = {
+        "chartType": "line",
+        "durationSec": 7,
+        "render": {
+            "still": "03-household-equities-nw.png",
+            "video": "03-household-equities-nw.mp4",
+        },
         "title": f"Stocks reach {round(end['value'])}% of U.S. household net worth",
         "subtitle": "Direct and indirect stock holdings, 1952–2026",
         "source": SOURCE,
-        "unit": "%",
+        "format": {"suffix": "%"},
         "yMin": 0,
         "yMax": 42,
         "yTicks": [0, 10, 20, 30, 40],
         "xTicks": [1960, 1970, 1980, 1990, 2000, 2010, 2020],
-        "referenceLine": None,
-        "callout": None,
         "annotations": [
             {"x": dotcom["x"], "value": dotcom["value"], "label": f"2000 peak: {dotcom['value']:.1f}%"}
         ],
@@ -206,7 +227,7 @@ def build_household_equities_nw() -> None:
         "series": [{"role": "ink", "points": points}],
     }
     write_json(ROOT / "projects/2026-12-citadel-household-equities-nw/props.json", props)
-    print(f"  Equities/NW: 2000 peak={dotcom['value']}%, latest={end['label']} ({end['value']}%)")
+    print(f"  Equities/NW: 2000 peak={dotcom['value']}%, latest={end['value']}%")
 
 
 def build_etf_vs_mutual() -> None:
@@ -218,22 +239,25 @@ def build_etf_vs_mutual() -> None:
     for d in dates:
         if all_eq[d] <= 0:
             continue
-        x, label = date_to_year_q(d)
-        mf_pts.append({"x": x, "label": label, "value": round((mf[d] / all_eq[d]) * 100.0, 2)})
-        etf_pts.append({"x": x, "label": label, "value": round((etf[d] / all_eq[d]) * 100.0, 2)})
+        x, _ = date_to_year_q(d)
+        mf_pts.append({"x": x, "value": round((mf[d] / all_eq[d]) * 100.0, 2)})
+        etf_pts.append({"x": x, "value": round((etf[d] / all_eq[d]) * 100.0, 2)})
 
     gap = round(mf_pts[-1]["value"] - etf_pts[-1]["value"], 1)
     props = {
+        "chartType": "line",
+        "durationSec": 7,
+        "render": {
+            "still": "05-etf-vs-mutual.png",
+        },
         "title": f"ETFs close to within {round(gap)} points of mutual funds",
         "subtitle": "Share of U.S. stocks held, 1993–2026",
         "source": SOURCE,
-        "unit": "%",
+        "format": {"suffix": "%"},
         "yMin": 0,
         "yMax": 26,
         "yTicks": [0, 5, 10, 15, 20, 25],
         "xTicks": [1995, 2000, 2005, 2010, 2015, 2020, 2025],
-        "referenceLine": None,
-        "annotations": [],
         "callout": {"deltaLabel": f"{gap:.1f} pp gap"},
         "series": [
             {"name": "Mutual funds", "role": "ink", "points": mf_pts},
@@ -245,37 +269,23 @@ def build_etf_vs_mutual() -> None:
 
 
 def build_net_issuance() -> None:
-    tx = fetch_fred("BOGZ1FU103164103Q")
-    dates = sorted(d for d in tx if d >= "2005-01-01")
-    bars = []
-    for i, d in enumerate(dates):
-        year, label = date_to_year_q(d)
-        val_b = round(tx[d] / 1000.0, 1)
-        role = "muted"
-        value_label = None
-        if i == len(dates) - 2:
-            role = "ink"
-            value_label = f"Q2: {'+' if val_b >= 0 else '−'}${abs(round(val_b))}B"
-        elif i == len(dates) - 1:
-            role = "accent"
-            value_label = f"Q3: {'+' if val_b >= 0 else '−'}${abs(round(val_b))}B"
-        bar = {"label": label, "year": year, "value": val_b, "role": role}
-        if value_label:
-            bar["valueLabel"] = value_label
-        bars.append(bar)
-
-    q3_abs = abs(round(bars[-1]["value"]))
+    bars, labels = build_diverging_bars("BOGZ1FU103164103Q", "2005-01-01")
+    latest_q = labels[-1].split("-")[1]
+    latest_abs = abs(round(bars[-1]["value"]))
     props = {
-        "title": f"U.S. companies bought back ${q3_abs}B net in Q3",
+        "chartType": "diverging_bar",
+        "durationSec": 7,
+        "render": {
+            "still": "06-net-issuance.png",
+        },
+        "title": f"U.S. companies bought back ${latest_abs}B net in {latest_q}",
         "subtitle": "Quarterly net stock issuance (negative = buybacks), 2005–2026",
         "source": SOURCE,
-        "unitPrefix": "$",
-        "unitSuffix": "B",
+        "format": {"prefix": "$", "suffix": "B"},
         "yMin": -300,
         "yMax": 100,
         "yTicks": [-300, -200, -100, 0, 100],
         "xTicks": [2005, 2010, 2015, 2020, 2025],
-        "band": None,
         "bars": bars,
     }
     write_json(ROOT / "projects/2026-12-citadel-net-issuance/props.json", props)

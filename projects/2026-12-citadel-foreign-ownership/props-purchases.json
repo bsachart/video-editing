@@ -1,14 +1,20 @@
 {
+  "chartType": "diverging_bar",
+  "durationSec": 7,
+  "render": {
+    "still": "02-foreign-purchases.png"
+  },
   "title": "Foreign investors bought $773B of U.S. stocks in a year",
   "subtitle": "Quarterly net purchases, 2005\u20132026",
   "source": {
     "publisher": "Citadel Securities",
-    "title": "Who Owns the Market? The Marginal Buyer in 2027",
     "date": "Dec 2026",
     "underlying_data": "Federal Reserve Z.1"
   },
-  "unitPrefix": "$",
-  "unitSuffix": "B",
+  "format": {
+    "prefix": "$",
+    "suffix": "B"
+  },
   "yMin": -300,
   "yMax": 500,
   "yTicks": [
@@ -30,525 +36,438 @@
   },
   "bars": [
     {
-      "label": "2005-Q1",
-      "year": 2005.0,
+      "x": 2005.0,
       "value": 19.0,
       "role": "muted"
     },
     {
-      "label": "2005-Q2",
-      "year": 2005.25,
+      "x": 2005.25,
       "value": 12.3,
       "role": "muted"
     },
     {
-      "label": "2005-Q3",
-      "year": 2005.5,
+      "x": 2005.5,
       "value": 28.9,
       "role": "muted"
     },
     {
-      "label": "2005-Q4",
-      "year": 2005.75,
+      "x": 2005.75,
       "value": 22.8,
       "role": "muted"
     },
     {
-      "label": "2006-Q1",
-      "year": 2006.0,
+      "x": 2006.0,
       "value": 59.9,
       "role": "muted"
     },
     {
-      "label": "2006-Q2",
-      "year": 2006.25,
+      "x": 2006.25,
       "value": 20.6,
       "role": "muted"
     },
     {
-      "label": "2006-Q3",
-      "year": 2006.5,
+      "x": 2006.5,
       "value": 26.3,
       "role": "muted"
     },
     {
-      "label": "2006-Q4",
-      "year": 2006.75,
+      "x": 2006.75,
       "value": 12.2,
       "role": "muted"
     },
     {
-      "label": "2007-Q1",
-      "year": 2007.0,
+      "x": 2007.0,
       "value": 31.3,
       "role": "muted"
     },
     {
-      "label": "2007-Q2",
-      "year": 2007.25,
+      "x": 2007.25,
       "value": 95.2,
       "role": "muted"
     },
     {
-      "label": "2007-Q3",
-      "year": 2007.5,
+      "x": 2007.5,
       "value": 15.8,
       "role": "muted"
     },
     {
-      "label": "2007-Q4",
-      "year": 2007.75,
+      "x": 2007.75,
       "value": 101.7,
       "role": "muted"
     },
     {
-      "label": "2008-Q1",
-      "year": 2008.0,
+      "x": 2008.0,
       "value": 65.5,
       "role": "muted"
     },
     {
-      "label": "2008-Q2",
-      "year": 2008.25,
+      "x": 2008.25,
       "value": 32.0,
       "role": "muted"
     },
     {
-      "label": "2008-Q3",
-      "year": 2008.5,
+      "x": 2008.5,
       "value": 14.2,
       "role": "muted"
     },
     {
-      "label": "2008-Q4",
-      "year": 2008.75,
+      "x": 2008.75,
       "value": 13.7,
       "role": "muted"
     },
     {
-      "label": "2009-Q1",
-      "year": 2009.0,
+      "x": 2009.0,
       "value": 16.7,
       "role": "muted"
     },
     {
-      "label": "2009-Q2",
-      "year": 2009.25,
+      "x": 2009.25,
       "value": 44.5,
       "role": "muted"
     },
     {
-      "label": "2009-Q3",
-      "year": 2009.5,
+      "x": 2009.5,
       "value": 74.2,
       "role": "muted"
     },
     {
-      "label": "2009-Q4",
-      "year": 2009.75,
+      "x": 2009.75,
       "value": 57.5,
       "role": "muted"
     },
     {
-      "label": "2010-Q1",
-      "year": 2010.0,
+      "x": 2010.0,
       "value": 54.7,
       "role": "muted"
     },
     {
-      "label": "2010-Q2",
-      "year": 2010.25,
+      "x": 2010.25,
       "value": 23.0,
       "role": "muted"
     },
     {
-      "label": "2010-Q3",
-      "year": 2010.5,
+      "x": 2010.5,
       "value": 26.7,
       "role": "muted"
     },
     {
-      "label": "2010-Q4",
-      "year": 2010.75,
+      "x": 2010.75,
       "value": 25.2,
       "role": "muted"
     },
     {
-      "label": "2011-Q1",
-      "year": 2011.0,
+      "x": 2011.0,
       "value": 25.6,
       "role": "muted"
     },
     {
-      "label": "2011-Q2",
-      "year": 2011.25,
+      "x": 2011.25,
       "value": 20.6,
       "role": "muted"
     },
     {
-      "label": "2011-Q3",
-      "year": 2011.5,
+      "x": 2011.5,
       "value": 15.1,
       "role": "muted"
     },
     {
-      "label": "2011-Q4",
-      "year": 2011.75,
+      "x": 2011.75,
       "value": -18.0,
       "role": "muted"
     },
     {
-      "label": "2012-Q1",
-      "year": 2012.0,
+      "x": 2012.0,
       "value": 33.2,
       "role": "muted"
     },
     {
-      "label": "2012-Q2",
-      "year": 2012.25,
+      "x": 2012.25,
       "value": -18.0,
       "role": "muted"
     },
     {
-      "label": "2012-Q3",
-      "year": 2012.5,
+      "x": 2012.5,
       "value": 29.0,
       "role": "muted"
     },
     {
-      "label": "2012-Q4",
-      "year": 2012.75,
+      "x": 2012.75,
       "value": 92.7,
       "role": "muted"
     },
     {
-      "label": "2013-Q1",
-      "year": 2013.0,
+      "x": 2013.0,
       "value": -12.2,
       "role": "muted"
     },
     {
-      "label": "2013-Q2",
-      "year": 2013.25,
+      "x": 2013.25,
       "value": -40.5,
       "role": "muted"
     },
     {
-      "label": "2013-Q3",
-      "year": 2013.5,
+      "x": 2013.5,
       "value": 78.0,
       "role": "muted"
     },
     {
-      "label": "2013-Q4",
-      "year": 2013.75,
+      "x": 2013.75,
       "value": -85.5,
       "role": "muted"
     },
     {
-      "label": "2014-Q1",
-      "year": 2014.0,
+      "x": 2014.0,
       "value": 103.1,
       "role": "muted"
     },
     {
-      "label": "2014-Q2",
-      "year": 2014.25,
+      "x": 2014.25,
       "value": -17.5,
       "role": "muted"
     },
     {
-      "label": "2014-Q3",
-      "year": 2014.5,
+      "x": 2014.5,
       "value": 51.1,
       "role": "muted"
     },
     {
-      "label": "2014-Q4",
-      "year": 2014.75,
+      "x": 2014.75,
       "value": -35.5,
       "role": "muted"
     },
     {
-      "label": "2015-Q1",
-      "year": 2015.0,
+      "x": 2015.0,
       "value": 14.8,
       "role": "muted"
     },
     {
-      "label": "2015-Q2",
-      "year": 2015.25,
+      "x": 2015.25,
       "value": -40.6,
       "role": "muted"
     },
     {
-      "label": "2015-Q3",
-      "year": 2015.5,
+      "x": 2015.5,
       "value": -19.2,
       "role": "muted"
     },
     {
-      "label": "2015-Q4",
-      "year": 2015.75,
+      "x": 2015.75,
       "value": -138.2,
       "role": "muted"
     },
     {
-      "label": "2016-Q1",
-      "year": 2016.0,
+      "x": 2016.0,
       "value": -122.1,
       "role": "muted"
     },
     {
-      "label": "2016-Q2",
-      "year": 2016.25,
+      "x": 2016.25,
       "value": -44.0,
       "role": "muted"
     },
     {
-      "label": "2016-Q3",
-      "year": 2016.5,
+      "x": 2016.5,
       "value": 97.7,
       "role": "muted"
     },
     {
-      "label": "2016-Q4",
-      "year": 2016.75,
+      "x": 2016.75,
       "value": -120.5,
       "role": "muted"
     },
     {
-      "label": "2017-Q1",
-      "year": 2017.0,
+      "x": 2017.0,
       "value": 62.9,
       "role": "muted"
     },
     {
-      "label": "2017-Q2",
-      "year": 2017.25,
+      "x": 2017.25,
       "value": -21.6,
       "role": "muted"
     },
     {
-      "label": "2017-Q3",
-      "year": 2017.5,
+      "x": 2017.5,
       "value": 103.7,
       "role": "muted"
     },
     {
-      "label": "2017-Q4",
-      "year": 2017.75,
+      "x": 2017.75,
       "value": -31.5,
       "role": "muted"
     },
     {
-      "label": "2018-Q1",
-      "year": 2018.0,
+      "x": 2018.0,
       "value": 144.4,
       "role": "muted"
     },
     {
-      "label": "2018-Q2",
-      "year": 2018.25,
+      "x": 2018.25,
       "value": -62.4,
       "role": "muted"
     },
     {
-      "label": "2018-Q3",
-      "year": 2018.5,
+      "x": 2018.5,
       "value": -54.9,
       "role": "muted"
     },
     {
-      "label": "2018-Q4",
-      "year": 2018.75,
+      "x": 2018.75,
       "value": 87.1,
       "role": "muted"
     },
     {
-      "label": "2019-Q1",
-      "year": 2019.0,
+      "x": 2019.0,
       "value": -249.5,
       "role": "muted"
     },
     {
-      "label": "2019-Q2",
-      "year": 2019.25,
+      "x": 2019.25,
       "value": 143.0,
       "role": "muted"
     },
     {
-      "label": "2019-Q3",
-      "year": 2019.5,
+      "x": 2019.5,
       "value": -66.7,
       "role": "muted"
     },
     {
-      "label": "2019-Q4",
-      "year": 2019.75,
+      "x": 2019.75,
       "value": -75.7,
       "role": "muted"
     },
     {
-      "label": "2020-Q1",
-      "year": 2020.0,
+      "x": 2020.0,
       "value": 221.1,
       "role": "muted"
     },
     {
-      "label": "2020-Q2",
-      "year": 2020.25,
+      "x": 2020.25,
       "value": 36.0,
       "role": "muted"
     },
     {
-      "label": "2020-Q3",
-      "year": 2020.5,
+      "x": 2020.5,
       "value": 123.2,
       "role": "muted"
     },
     {
-      "label": "2020-Q4",
-      "year": 2020.75,
+      "x": 2020.75,
       "value": 291.8,
       "role": "muted"
     },
     {
-      "label": "2021-Q1",
-      "year": 2021.0,
+      "x": 2021.0,
       "value": 82.1,
       "role": "muted"
     },
     {
-      "label": "2021-Q2",
-      "year": 2021.25,
+      "x": 2021.25,
       "value": -67.0,
       "role": "muted"
     },
     {
-      "label": "2021-Q3",
-      "year": 2021.5,
+      "x": 2021.5,
       "value": 90.6,
       "role": "muted"
     },
     {
-      "label": "2021-Q4",
-      "year": 2021.75,
+      "x": 2021.75,
       "value": -239.9,
       "role": "muted"
     },
     {
-      "label": "2022-Q1",
-      "year": 2022.0,
+      "x": 2022.0,
       "value": -192.7,
       "role": "muted"
     },
     {
-      "label": "2022-Q2",
-      "year": 2022.25,
+      "x": 2022.25,
       "value": 216.6,
       "role": "muted"
     },
     {
-      "label": "2022-Q3",
-      "year": 2022.5,
+      "x": 2022.5,
       "value": -11.6,
       "role": "muted"
     },
     {
-      "label": "2022-Q4",
-      "year": 2022.75,
+      "x": 2022.75,
       "value": -138.2,
       "role": "muted"
     },
     {
-      "label": "2023-Q1",
-      "year": 2023.0,
+      "x": 2023.0,
       "value": 122.5,
       "role": "muted"
     },
     {
-      "label": "2023-Q2",
-      "year": 2023.25,
+      "x": 2023.25,
       "value": 40.5,
       "role": "muted"
     },
     {
-      "label": "2023-Q3",
-      "year": 2023.5,
+      "x": 2023.5,
       "value": -47.9,
       "role": "muted"
     },
     {
-      "label": "2023-Q4",
-      "year": 2023.75,
+      "x": 2023.75,
       "value": -65.0,
       "role": "muted"
     },
     {
-      "label": "2024-Q1",
-      "year": 2024.0,
+      "x": 2024.0,
       "value": -57.7,
       "role": "muted"
     },
     {
-      "label": "2024-Q2",
-      "year": 2024.25,
+      "x": 2024.25,
       "value": -30.3,
       "role": "muted"
     },
     {
-      "label": "2024-Q3",
-      "year": 2024.5,
+      "x": 2024.5,
       "value": 164.3,
       "role": "muted"
     },
     {
-      "label": "2024-Q4",
-      "year": 2024.75,
+      "x": 2024.75,
       "value": 102.3,
       "role": "muted"
     },
     {
-      "label": "2025-Q1",
-      "year": 2025.0,
+      "x": 2025.0,
       "value": -18.1,
       "role": "muted"
     },
     {
-      "label": "2025-Q2",
-      "year": 2025.25,
+      "x": 2025.25,
       "value": 316.2,
       "role": "muted"
     },
     {
-      "label": "2025-Q3",
-      "year": 2025.5,
+      "x": 2025.5,
       "value": 151.8,
       "role": "muted"
     },
     {
-      "label": "2025-Q4",
-      "year": 2025.75,
+      "x": 2025.75,
       "value": 195.5,
       "role": "muted"
     },
     {
-      "label": "2026-Q1",
-      "year": 2026.0,
+      "x": 2026.0,
       "value": -23.3,
       "role": "muted"
     },
     {
-      "label": "2026-Q2",
-      "year": 2026.25,
+      "x": 2026.25,
       "value": 406.8,
       "role": "ink",
       "valueLabel": "Q2: +$407B"
     },
     {
-      "label": "2026-Q3",
-      "year": 2026.5,
+      "x": 2026.5,
       "value": 193.8,
       "role": "accent",
       "valueLabel": "Q3: +$194B"

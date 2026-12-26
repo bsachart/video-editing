@@ -1,10 +1,18 @@
 {
+  "chartType": "stacked_area_zoom",
+  "durationSec": 11,
+  "render": {
+    "still": "08-wealth-cohorts-final.png",
+    "video": "08-wealth-cohorts-zoom.mp4"
+  },
   "title": "Top 1% owns 47% of household stocks; bottom 50% owns 0.4%",
   "subtitle": "Stocks and mutual funds by wealth tier, 1989–2026 (nominal)",
   "audioFile": "audio/08-wealth-cohorts.wav",
+  "format": {
+    "compactDollars": true
+  },
   "source": {
     "publisher": "Citadel Securities",
-    "title": "Who Owns the Market? The Marginal Buyer in 2027",
     "date": "Dec 2026",
     "underlying_data": "Federal Reserve DFA"
   },
@@ -174,7 +182,8 @@
       "id": "bottom50",
       "name": "Bottom 50%",
       "cumulativeBadge": "Bottom 50% of households",
-      "color": "#C83E2B",
+      "role": "negative",
+      "role": "negative",
       "endLabel": "$288B (0.4%)",
       "yMaxTarget": 0.4,
       "values": [
@@ -333,7 +342,8 @@
       "id": "next40",
       "name": "Next 40%",
       "cumulativeBadge": "Bottom 90% of households",
-      "color": "#7FA3E8",
+      "role": "accentSoft",
+      "role": "accentSoft",
       "endLabel": "$7.3T (11%)",
       "yMaxTarget": 10,
       "values": [
@@ -492,7 +502,8 @@
       "id": "next9",
       "name": "Next 9%",
       "cumulativeBadge": "Bottom 99% of households",
-      "color": "#1B4DFF",
+      "role": "accent",
+      "role": "accent",
       "endLabel": "$27.1T (42%)",
       "yMaxTarget": 40,
       "values": [
@@ -651,7 +662,8 @@
       "id": "top1",
       "name": "Top 1%",
       "cumulativeBadge": "All 100% of households",
-      "color": "#16181D",
+      "role": "ink",
+      "role": "ink",
       "endLabel": "$30.5T (47%)",
       "yMaxTarget": 80,
       "values": [

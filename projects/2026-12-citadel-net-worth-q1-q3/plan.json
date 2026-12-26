@@ -4,7 +4,7 @@
   "subtitle": "Quarterly net worth change by U.S. household group, Q1–Q3 2026 (%)",
   "shape": "short",
   "genres": ["news"],
-  "chart_type": "morphing_bar",
+  "chart_type": "bar_table",
   "verdict": "keep",
   "review_required": false,
   "point": "In Q2 2026 when the S&P 500 surged +14.9%, top 1% net worth jumped +11.7% while the bottom 20% fell -0.7%.",

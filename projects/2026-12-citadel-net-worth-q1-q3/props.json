@@ -1,40 +1,35 @@
 {
-  "title": "When the S&P jumped 14.9%, the bottom 20% lost net worth",
-  "subtitle": "Quarterly net worth change by U.S. household group, Q1–Q3 2026 (%)",
+  "chartType": "bar_table",
+  "durationSec": 0,
+  "render": {
+    "still": "07-net-worth-q1-q3.png"
+  },
+  "title": "Millennials and top 1% grew net worth ~11% through Q3; bottom 20% grew 1%",
+  "subtitle": "Net worth change, Q1–Q3 2026",
   "source": {
     "publisher": "Citadel Securities",
-    "title": "Who Owns the Market? The Marginal Buyer in 2027",
     "date": "Dec 2026",
     "underlying_data": "Federal Reserve DFA"
   },
-  "groups": [
-    "All households",
-    "Bottom 20%",
-    "Income 20–40%",
-    "Under 40",
-    "Millennials",
-    "Top 1%"
-  ],
-  "yMin": -5,
-  "yMax": 15,
-  "yTicks": [-5, 0, 5, 10, 15],
-  "beats": [
-    {
-      "quarter": "Q1 2026",
-      "sp500": "−4.6%",
-      "values": [0.4, 1.0, 0.7, 0.8, 2.4, 0.1]
-    },
-    {
-      "quarter": "Q2 2026",
-      "sp500": "+14.9%",
-      "highlightIndex": 1,
-      "callout": "Top 1%: +11.7%  vs.  Bottom 20%: −0.7%",
-      "values": [8.1, -0.7, 4.7, 5.5, 8.9, 11.7]
-    },
-    {
-      "quarter": "Q3 2026",
-      "sp500": "+2.0%",
-      "values": [-0.7, 0.7, -0.3, -1.3, -0.2, -1.1]
-    }
+  "summaryLabel": "YTD",
+  "summarySublabel": "Q1–Q3",
+  "columnLabels": ["Q1", "Q2", "Q3"],
+  "columnSublabels": ["S&P −4.6%", "S&P +14.9%", "S&P +2.0%"],
+  "format": { "suffix": "%", "decimals": 1, "signed": true },
+  "xMin": 0,
+  "xMax": 13,
+  "xTicks": [0, 4, 8, 12],
+  "benchmarkLine": {
+    "value": 11.8,
+    "label": "S&P 500 +11.8%"
+  },
+  "footnote": "Quarterly changes compound and may not sum to the YTD total.",
+  "rows": [
+    { "label": "Millennials", "total": 11.29, "cells": [2.4, 8.9, -0.2], "role": "accent" },
+    { "label": "Top 1%", "total": 10.58, "cells": [0.1, 11.7, -1.1], "role": "accent" },
+    { "label": "All households", "sublabel": "U.S. benchmark", "total": 7.77, "cells": [0.4, 8.1, -0.7], "role": "benchmark" },
+    { "label": "Income 20–40%", "total": 5.12, "cells": [0.7, 4.7, -0.3], "role": "muted" },
+    { "label": "Under 40", "total": 4.96, "cells": [0.8, 5.5, -1.3], "role": "muted" },
+    { "label": "Bottom 20%", "total": 1.0, "cells": [1.0, -0.7, 0.7], "role": "callout" }
   ]
 }

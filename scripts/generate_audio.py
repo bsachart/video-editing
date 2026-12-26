@@ -181,33 +181,44 @@ def ping_pong_delay(
     return bus + wet * out
 
 
-def mute_window(bus: np.ndarray, start_s: float, end_s: float, fade_s: float = 0.012) -> None:
-    """Cleanly duck/mute a bus over [start_s, end_s] for tight pre-drop breaths or cue gaps."""
+def mute_window(
+    bus: np.ndarray,
+    start_s: float,
+    end_s: float,
+    fade_s: float = 0.055,
+    floor: float = 0.28,
+) -> None:
+    """Smoothly dip a bus over [start_s, end_s] using cosine ramps (no abrupt scissor cuts)."""
     n = bus.shape[1]
     i0 = max(0, int(round(start_s * SR)))
     i1 = min(n, int(round(end_s * SR)))
     if i1 <= i0:
         return
-    f = min(int(fade_s * SR), (i1 - i0) // 2)
-    env = np.zeros(i1 - i0, dtype=np.float64)
+    eff_fade = max(fade_s, 0.045)
+    f = min(int(eff_fade * SR), (i1 - i0) // 2)
+    env = np.full(i1 - i0, floor, dtype=np.float64)
     if f > 0:
-        env[:f] = np.linspace(1.0, 0.0, f)
-        env[-f:] = np.linspace(0.0, 1.0, f)
+        t = np.linspace(0.0, math.pi, f)
+        ramp_down = floor + (1.0 - floor) * 0.5 * (1.0 + np.cos(t))
+        ramp_up = floor + (1.0 - floor) * 0.5 * (1.0 - np.cos(t))
+        env[:f] = ramp_down
+        env[-f:] = ramp_up
     bus[:, i0:i1] *= env[None, :]
 
 
 def master_and_save(
     path: Path,
     bus: np.ndarray,
-    fade_in_s: float = 0.008,
-    fade_out_s: float = 0.36,
-    drive: float = 1.38,
-    air_boost: float = 0.14,
-    stereo_width: float = 1.15,
+    fade_in_s: float = 0.035,
+    fade_out_s: float = 0.55,
+    drive: float = 1.12,
+    air_boost: float = 0.05,
+    stereo_width: float = 1.12,
 ) -> None:
-    """Studio mastering chain: sub-HPF, mono-bass M/S widening, gentle air, tape soft-clipper, loop fades."""
-    # 1. Remove sub-sonic rumble (< 28 Hz)
+    """Smooth studio mastering chain: sub-HPF, silky top rolloff, mono bass, gentle tape glue, cosine fades."""
+    # 1. Remove sub-sonic rumble (< 28 Hz) and tame harsh fizz (> 10.5 kHz)
     x = biquad_filter(bus, 28.0, btype="highpass", order=2)
+    x = biquad_filter(x, 10500.0, btype="lowpass", order=1)
 
     # 2. Keep bass < 130 Hz tight & mono, gently widen upper spectrum
     lows = biquad_filter(x, 130.0, btype="lowpass", order=2)
@@ -217,24 +228,26 @@ def master_and_save(
     side = 0.5 * (highs[0] - highs[1]) * stereo_width
     x = np.vstack([low_mono + mid + side, low_mono + mid - side])
 
-    # 3. Subtle upper-mid / air clarity for phone speakers
-    if air_boost > 0.0:
-        air = biquad_filter(x, 4800.0, btype="highpass", order=1)
-        x = x + air_boost * air
+    # 3. Gentle warm presence (never shrill)
+    eff_air = min(air_boost, 0.05)
+    if eff_air > 0.0:
+        air = biquad_filter(x, 4200.0, btype="highpass", order=1)
+        x = x + eff_air * air
 
-    # 4. Normalize RMS-aware + smooth analog soft-clipping limiter
+    # 4. Gentle analog soft-clipping (keeps dynamics smooth and open)
+    eff_drive = min(drive, 1.12)
     peak = max(float(np.max(np.abs(x))), 1e-9)
-    x = x * (0.94 / peak)
-    x = np.tanh(x * drive) / math.tanh(drive) * 0.92
+    x = x * (0.92 / peak)
+    x = np.tanh(x * eff_drive) / math.tanh(eff_drive) * 0.90
 
-    # 5. Clean de-click fade-in & smooth loop-safe fade-out
+    # 5. Smooth cosine fade-in & fade-out
     n = x.shape[1]
     fi = min(n, int(round(fade_in_s * SR)))
     fo = min(n, int(round(fade_out_s * SR)))
     if fi > 0:
-        x[:, :fi] *= np.linspace(0.0, 1.0, fi)[None, :]
+        t_fi = np.linspace(0.0, 0.5 * math.pi, fi)
+        x[:, :fi] *= np.sin(t_fi)[None, :]
     if fo > 0:
-        # Cosine fade-out feels much smoother than linear
         t_fo = np.linspace(0.0, 0.5 * math.pi, fo)
         x[:, n - fo :] *= np.cos(t_fo)[None, :]
 
@@ -1063,7 +1076,8 @@ def track_04_electronic() -> None:
     rng = np.random.default_rng(404)
     dur_s = 7.0
     hit_s = 5.04
-    warn_s = 1.856
+    warn_s = 3.230  # exact linear draw timestamp for 1999-Q4 Dot-com low (12.8%)
+    rebound_s = 3.780  # exact Beat 9 downbeat (9 * 0.420s)
     # Exact grid lock: 12 beats (3 bars of 4/4) = 5.040s!
     beat = hit_s / 12.0  # 0.420s (142.8571 BPM — crisp modern Berlin minimal techno!)
     sixteenth = beat / 4.0  # 0.105s
@@ -1076,16 +1090,16 @@ def track_04_electronic() -> None:
     kicks: list[float] = []
 
     # Brooding dark Am/Phrygian bass pad underneath
-    add_reese_bass(bass, 0.0, warn_s - 0.14, 55.00, amp=0.22, cutoff_hz=260.0)
-    add_reese_bass(bass, 2.52, hit_s - 2.52 - 0.15, 55.00, amp=0.26, cutoff_hz=380.0)
+    add_reese_bass(bass, 0.0, warn_s - 0.15, 55.00, amp=0.22, cutoff_hz=260.0)
+    add_reese_bass(bass, rebound_s, hit_s - rebound_s - 0.15, 55.00, amp=0.26, cutoff_hz=400.0)
 
     # Dark moody descending minor motif (filtered analog plucks, NOT dry bleeps!)
     # A minor / Phrygian tension: E4 -> C4 -> B3 -> A3 -> F4 -> E4 -> C4 -> Bb3
     motif_steps = [
         (0, 329.63), (3, 261.63), (6, 246.94), (10, 220.00), (12, 329.63), (15, 293.66),
-        # (gap around 1.856s Dot-com warning!)
-        (24, 349.23), (27, 329.63), (30, 261.63), (32, 246.94), (35, 233.08), (38, 220.00),
-        (40, 329.63), (42, 261.63), (44, 233.08),
+        (18, 349.23), (21, 329.63), (24, 261.63), (27, 246.94),
+        # (gap around 3.230s Dot-com warning!)
+        (36, 329.63), (38, 261.63), (40, 246.94), (42, 233.08), (44, 220.00),
     ]
     for st_idx, mf in motif_steps:
         tm = st_idx * sixteenth
@@ -1094,19 +1108,18 @@ def track_04_electronic() -> None:
         add_synth_lead_pluck(synths, tm, mf, amp=0.19, decay=5.8, cutoff_hz=1250.0 + 1650.0 * prog, pan=pan)
 
     # Driving minimal techno drums + pulsing dark 16th sub bass
-    # Mute drums briefly around Dot-com trough (1.72s .. 2.48s) so the 1.856s warning cue slices through!
+    # Mute drums briefly around Dot-com trough (3.08s .. 3.76s) so the 3.230s warning cue slices through!
     step = 0
     while True:
         t = step * sixteenth
         if t >= hit_s - 0.155:
             break
-        # Leave clean dramatic pocket for the 1.856s Dot-com low cue (between Beat 4 @ 1.68s and Beat 6 @ 2.52s)
-        if 1.72 <= t < 2.50:
+        if 3.08 <= t < rebound_s - 0.02:
             step += 1
             continue
 
         prog = t / hit_s
-        after_warn = (t >= 2.50)
+        after_warn = (t >= rebound_s - 0.02)
 
         # Tight punchy minimal techno kick on every beat
         if step % 4 == 0:
@@ -1131,19 +1144,19 @@ def track_04_electronic() -> None:
 
         step += 1
 
-    # --- EXACT 1.856 s DOT-COM TROUGH (12.8%) FORESHADOWING WARNING CUE ---
-    # Brief breath right before 1.856s so the warning hit leaps out of phone speakers
-    mute_window(bass, 1.72, warn_s - 0.005, fade_s=0.015)
-    mute_window(synths, 1.74, warn_s - 0.005, fade_s=0.015)
-    # Haunting metallic sonar warning ping + tight dark bass stab + sharp rim click at exact 1.856s!
-    add_sonar_warning_ping(warn_bus, warn_s, rng, base_hz=659.25, amp=0.46)  # E5 sonar ping with tritone ring
-    add_808_drop(bass, warn_s, dur_s=0.58, start_hz=125.0, end_hz=58.27, amp=0.58, decay=3.6, grit=2.6)  # tense Bb1 stab!
+    # --- EXACT 3.230 s DOT-COM TROUGH (12.8%) FORESHADOWING WARNING CUE ---
+    # Brief breath right before 3.230s so the warning hit leaps out of phone speakers
+    mute_window(bass, 3.08, warn_s - 0.005, fade_s=0.015)
+    mute_window(synths, 3.10, warn_s - 0.005, fade_s=0.015)
+    # Haunting metallic sonar warning ping + tight dark bass stab + sharp rim click at exact 3.230s!
+    add_sonar_warning_ping(warn_bus, warn_s, rng, base_hz=659.25, amp=0.22)  # soft E5 sonar ping
+    add_808_drop(bass, warn_s, dur_s=0.52, start_hz=125.0, end_hz=58.27, amp=0.58, decay=3.6, grit=2.6)  # tense Bb1 stab!
     add_rimshot(drums, warn_s, rng, amp=0.30, pan=0.0)
-    # Subtle low riser pulling the groove back in at 2.52s
-    add_riser(fx, warn_s + 0.22, 0.42, rng, amp=0.14, f_start=320.0, f_end=3400.0)
+    # Subtle low riser pulling the groove back in at 3.78s
+    add_riser(fx, warn_s + 0.18, 0.36, rng, amp=0.14, f_start=320.0, f_end=3400.0)
 
     # --- PRE-DROP TENSION & 150ms BREATH BEFORE 5.04s ---
-    add_riser(fx, hit_s - 1.45, 1.30, rng, amp=0.26, f_start=280.0, f_end=7800.0)
+    add_riser(fx, hit_s - 1.20, 1.05, rng, amp=0.26, f_start=280.0, f_end=7800.0)
     mute_window(bass, hit_s - 0.150, hit_s - 0.004, fade_s=0.010)
     mute_window(synths, hit_s - 0.145, hit_s - 0.004, fade_s=0.010)
 
@@ -1155,7 +1168,7 @@ def track_04_electronic() -> None:
     add_crash(fx, hit_s, rng, amp=0.22, decay=1.4)
     # Menacing dark Am(add9) chord + haunting callback sonar ping (an octave lower/darker!)
     add_supersaw_chord(synths, hit_s, dur_s - hit_s, [110.00, 164.81, 220.00, 246.94, 261.63, 329.63], amp=0.30, cutoff_hz=1650.0, attack_s=0.018, decay=0.52)
-    add_sonar_warning_ping(warn_bus, hit_s, rng, base_hz=440.00, amp=0.28)  # darker A4 callback!
+    add_sonar_warning_ping(warn_bus, hit_s, rng, base_hz=440.00, amp=0.16)  # soft A4 callback!
 
     # Spatial production: ping-pong echo on dark plucks & warning sonar, tight techno sidechain & dark cavern verb
     synths = ping_pong_delay(synths, delay_s=sixteenth * 3.0, feedback=0.36, wet=0.28, lp_hz=3600.0)

@@ -18,42 +18,45 @@ fi
 
 mkdir -p "$ROOT/output"
 
-echo "==> 3. Rendering static PNGs..."
-npx remotion still LineChart "$ROOT/output/01-foreign-share.png" \
-  --frame=419 --props="$ROOT/projects/2026-12-citadel-foreign-ownership/props-share.json"
+echo "==> 3. Rendering all projects from self-describing props..."
+python3 - "$ROOT" <<'PY'
+import json
+import subprocess
+import sys
+from pathlib import Path
 
-npx remotion still DivergingBar "$ROOT/output/02-foreign-purchases.png" \
-  --frame=419 --props="$ROOT/projects/2026-12-citadel-foreign-ownership/props-purchases.json"
+root = Path(sys.argv[1])
+remotion = root / "renderers/remotion"
+out_dir = root / "output"
 
-npx remotion still LineChart "$ROOT/output/03-household-equities-nw.png" \
-  --frame=419 --props="$ROOT/projects/2026-12-citadel-household-equities-nw/props.json"
+specs = []
+for path in sorted((root / "projects").glob("*/props*.json")):
+    data = json.loads(path.read_text(encoding="utf-8"))
+    render = data.get("render")
+    if not render:
+        continue
+    sort_key = render.get("still") or render.get("video") or path.name
+    specs.append((sort_key, path, render))
 
-npx remotion still LineChart "$ROOT/output/04-household-cash.png" \
-  --frame=419 --props="$ROOT/projects/2026-12-citadel-household-cash/props.json"
+specs.sort(key=lambda item: item[0])
 
-npx remotion still LineChart "$ROOT/output/05-etf-vs-mutual.png" \
-  --frame=419 --props="$ROOT/projects/2026-12-citadel-etf-vs-mutual/props.json"
+for _, path, render in specs:
+    if still := render.get("still"):
+        print(f"  [still] {still} <- {path.relative_to(root)}")
+        subprocess.run(
+            ["npx", "remotion", "still", "ChartStill", str(out_dir / still), f"--props={path}"],
+            cwd=remotion,
+            check=True,
+        )
 
-npx remotion still DivergingBar "$ROOT/output/06-net-issuance.png" \
-  --frame=419 --props="$ROOT/projects/2026-12-citadel-net-issuance/props.json"
-
-npx remotion still HorizontalBarTable "$ROOT/output/07-net-worth-q1-q3.png" \
-  --frame=0 --props="$ROOT/projects/2026-12-citadel-net-worth-q1-q3/props-cumulative.json"
-
-npx remotion still StackedAreaZoom "$ROOT/output/08-wealth-cohorts-final.png" \
-  --frame=650 --props="$ROOT/projects/2026-12-citadel-wealth-cohorts/props.json"
-
-echo "==> 4. Rendering animated MP4s..."
-npx remotion render LineChart "$ROOT/output/01-foreign-share.mp4" \
-  --props="$ROOT/projects/2026-12-citadel-foreign-ownership/props-share.json"
-
-npx remotion render LineChart "$ROOT/output/03-household-equities-nw.mp4" \
-  --props="$ROOT/projects/2026-12-citadel-household-equities-nw/props.json"
-
-npx remotion render LineChart "$ROOT/output/04-household-cash.mp4" \
-  --props="$ROOT/projects/2026-12-citadel-household-cash/props.json"
-
-npx remotion render StackedAreaZoom "$ROOT/output/08-wealth-cohorts-zoom.mp4" \
-  --props="$ROOT/projects/2026-12-citadel-wealth-cohorts/props.json"
+for _, path, render in specs:
+    if video := render.get("video"):
+        print(f"  [video] {video} <- {path.relative_to(root)}")
+        subprocess.run(
+            ["npx", "remotion", "render", "Chart", str(out_dir / video), f"--props={path}"],
+            cwd=remotion,
+            check=True,
+        )
+PY
 
 echo "==> Done! Outputs in $ROOT/output/"

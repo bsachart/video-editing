@@ -1,0 +1,25 @@
+{
+  "fps": 60,
+  "line": {
+    "defaultDurationSec": 7,
+    "drawStart": 0.0,
+    "drawEnd": 0.72,
+    "calloutEnd": 0.77
+  },
+  "diverging_bar": {
+    "defaultDurationSec": 7,
+    "sweepStart": 0.06,
+    "sweepEnd": 0.68,
+    "bandStart": 0.66,
+    "bandEnd": 0.78
+  },
+  "bar_table": {
+    "defaultDurationSec": 0
+  },
+  "stacked_area_zoom": {
+    "defaultDurationSec": 11,
+    "activeFraction": 0.82,
+    "transitionSec": 0.55,
+    "beat0RevealSec": 2.0
+  }
+}
