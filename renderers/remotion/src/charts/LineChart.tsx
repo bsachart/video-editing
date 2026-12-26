@@ -46,6 +46,7 @@ export type LineChartProps = BaseChartProps & {
   referenceLine?: { value: number; label?: string } | null;
   callout?: { startLabel?: string; deltaLabel?: string } | null;
   annotations?: LineAnnotation[];
+  dynamicAxes?: boolean;
 };
 
 const DEFAULT_FORMAT: ValueFormat = { suffix: "%" };
@@ -60,6 +61,7 @@ export const LineChart: React.FC<LineChartProps> = ({
   referenceLine,
   callout,
   annotations = [],
+  dynamicAxes = true,
   ...frameProps
 }) => {
   const frame = useCurrentFrame();
@@ -89,9 +91,6 @@ export const LineChart: React.FC<LineChartProps> = ({
   const yAxis = resolveAxis(allY, { min: yMin, max: yMax, ticks: yTicks });
   const resolvedXTicks = xTicks ?? niceYearTicks(xMin, xMax);
 
-  const toX = linearScale(xMin, xMax, plot.left, plot.right);
-  const toY = linearScale(yAxis.min, yAxis.max, plot.bottom, plot.top);
-
   const drawStart = Math.round(durationInFrames * TIMING.line.drawStart);
   const drawEnd = Math.round(durationInFrames * TIMING.line.drawEnd);
   const calloutEnd = Math.round(durationInFrames * TIMING.line.calloutEnd);
@@ -106,6 +105,61 @@ export const LineChart: React.FC<LineChartProps> = ({
     !isStill && frame >= drawEnd
       ? 1 + 0.42 * Math.exp(-(frame - drawEnd) / 8)
       : 1;
+
+  // Dynamic X and Y axes (active for animations; stills always show full domain)
+  const useDynamic = dynamicAxes && !isStill;
+  const primaryPts = validSeries[0].points;
+  const primaryCursor = drawT * (primaryPts.length - 1);
+  const pIdx = Math.floor(primaryCursor);
+  const pFrac = primaryCursor - pIdx;
+  const pNext = Math.min(pIdx + 1, primaryPts.length - 1);
+  const currentTipX = lerp(primaryPts[pIdx].x, primaryPts[pNext].x, pFrac);
+
+  // X-axis expands smoothly rightward once the line passes the initial 28% window
+  const minXSpan = (xMax - xMin) * 0.28;
+  const currXMax = useDynamic ? Math.max(xMin + minXSpan, currentTipX) : xMax;
+
+  // Smooth monotonic Y-axis ratchet (interpolated continuously across a damped running-max curve)
+  let currYMax = yAxis.max;
+  if (useDynamic) {
+    const nPts = primaryPts.length;
+    const minYCeiling = yAxis.min + (yAxis.max - yAxis.min) * 0.54;
+    const rawCeil = new Array<number>(nPts);
+    let peak = yAxis.min;
+    for (let i = 0; i < nPts; i++) {
+      for (const s of validSeries) {
+        const si = Math.min(
+          s.points.length - 1,
+          Math.round((i / Math.max(1, nPts - 1)) * (s.points.length - 1))
+        );
+        if (s.points[si].value > peak) peak = s.points[si].value;
+      }
+      rawCeil[i] = Math.min(yAxis.max, Math.max(minYCeiling, peak * 1.12));
+    }
+    // Forward/backward Gaussian-like box smoothing so ceiling glides smoothly before new peaks
+    const smoothCeil = new Array<number>(nPts);
+    const radius = Math.max(4, Math.round(nPts * 0.06));
+    for (let i = 0; i < nPts; i++) {
+      let sum = 0;
+      let cnt = 0;
+      for (let j = Math.max(0, i - radius); j <= Math.min(nPts - 1, i + radius); j++) {
+        sum += rawCeil[j];
+        cnt++;
+      }
+      smoothCeil[i] = Math.max(rawCeil[i], sum / cnt);
+    }
+    const baseY = lerp(smoothCeil[pIdx], smoothCeil[pNext], pFrac);
+    const endBlend = Math.max(0, Math.min(1, (drawT - 0.86) / 0.14));
+    currYMax = lerp(baseY, yAxis.max, endBlend);
+  }
+
+  const toX = linearScale(xMin, currXMax, plot.left, plot.right);
+  const toY = linearScale(yAxis.min, currYMax, plot.bottom, plot.top);
+
+  const visibleYTicks = yAxis.ticks.filter((t) => t <= currYMax + 1e-6);
+  const visibleXTicks = resolvedXTicks
+    .filter((yr) => yr >= xMin && yr <= currXMax)
+    .map((yr) => ({ x: toX(yr), label: yr }));
 
   const computed = validSeries.map((s) => {
     const cursor = drawT * (s.points.length - 1);
@@ -161,7 +215,7 @@ export const LineChart: React.FC<LineChartProps> = ({
       </defs>
 
       <HorizontalGrid
-        ticks={yAxis.ticks}
+        ticks={visibleYTicks}
         toY={toY}
         plot={plot}
         format={format}
@@ -170,10 +224,7 @@ export const LineChart: React.FC<LineChartProps> = ({
         emphasisWidth={1.5}
       />
 
-      <XAxisTicks
-        ticks={resolvedXTicks.map((yr) => ({ x: toX(yr), label: yr }))}
-        bottom={plot.bottom}
-      />
+      <XAxisTicks ticks={visibleXTicks} bottom={plot.bottom} />
 
       {referenceLine ? (
         <ReferenceLine

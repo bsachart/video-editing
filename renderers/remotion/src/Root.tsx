@@ -30,7 +30,7 @@ const DEFAULT_LINE: LineChartProps = {
   subtitle: "Quarterly series, 2020–2026 (%)",
   source: SAMPLE_SOURCE,
   format: { suffix: "%" },
-  callout: { startLabel: "2020: 10%", deltaLabel: "+8 pp" },
+  callout: null,
   series: [
     {
       role: "ink",
@@ -49,7 +49,7 @@ const DEFAULT_DIVERGING: DivergingBarProps = {
   subtitle: "Quarterly net change, 2024–2026 ($B)",
   source: SAMPLE_SOURCE,
   format: { prefix: "$", suffix: "B" },
-  band: { lastN: 2, label: "Recent surge" },
+  band: null,
   bars: [
     { x: 2024.0, value: 45, role: "muted" },
     { x: 2024.5, value: -60, role: "muted" },
