@@ -28,6 +28,11 @@ const PLOT = { left: 84, right: 654, top: 38, bottom: 622 };
 const PLOT_W = PLOT.right - PLOT.left;
 const PLOT_H = PLOT.bottom - PLOT.top;
 
+function easeInOutCubic(t: number): number {
+  const c = clamp01(t);
+  return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+}
+
 function formatDollarAxis(tVal: number): string {
   if (tVal === 0) return "$0";
   if (tVal < 1) return `$${Math.round(tVal * 1000)}B`;
@@ -58,23 +63,28 @@ export const StackedAreaZoom: React.FC<StackedAreaZoomProps> = ({
   // Timeline: 4 beats over first 82% of duration, final 18% clean hold
   const activeDuration = durationInFrames * 0.82;
   const beatLen = activeDuration / layers.length;
-  const transitionFrames = Math.round(fps * 0.85);
+  const transitionFrames = Math.round(fps * 1.15);
 
   const activeStage = Math.min(
     layers.length - 1,
     Math.floor(frame / beatLen)
   );
   const localFrame = frame - activeStage * beatLen;
-  const stageT = easeOutCubic(
+  const stageT = easeInOutCubic(
     clamp01(localFrame / Math.max(1, transitionFrames))
   );
 
-  // Smoothly zoom out the Y-axis ceiling as each richer cohort stacks on top
+  // Logarithmic Y-axis zoom so large scale jumps (0.4T -> 10T -> 40T -> 70T)
+  // shrink prior layers at a smooth, constant perceptual speed.
   const prevYMax =
     activeStage === 0
       ? layers[0].yMaxTarget
       : layers[activeStage - 1].yMaxTarget;
-  const currYMax = lerp(prevYMax, layers[activeStage].yMaxTarget, stageT);
+  const targetYMax = layers[activeStage].yMaxTarget;
+  const currYMax =
+    activeStage === 0
+      ? targetYMax
+      : Math.exp(lerp(Math.log(prevYMax), Math.log(targetYMax), stageT));
 
   const xMin = years[0];
   const xMax = years[years.length - 1];
@@ -83,33 +93,32 @@ export const StackedAreaZoom: React.FC<StackedAreaZoomProps> = ({
   const toY = (valT: number) =>
     PLOT.bottom - (valT / (currYMax || 1)) * PLOT_H;
 
-  // Per-layer reveal scale (0 = hidden, 0..1 = rising onto stack, 1 = fully stacked)
+  // Per-layer reveal scale:
+  // Layer 0 draws horizontally via SVG clipPath; Layers 1..3 rise smoothly after zoom begins
   const layerScale = layers.map((_, idx) => {
     if (idx < activeStage) return 1;
     if (idx > activeStage) return 0;
-    // Beat 0 draws left-to-right; Beats 1..3 rise vertically onto the stack
-    return idx === 0 ? 1 : stageT;
+    if (idx === 0) return 1;
+    // Slight lag behind camera zoom so viewer sees prior stack compress first, then new layer rises
+    const riseT = easeInOutCubic(clamp01((localFrame - fps * 0.12) / (transitionFrames * 0.9)));
+    return riseT;
   });
 
-  // Beat 0 horizontal draw progress
-  const beat0DrawT =
+  // Beat 0 smooth pixel-level horizontal reveal (no quarter-by-quarter stepping)
+  const beat0RevealT =
     activeStage === 0
       ? easeOutCubic(clamp01(frame / Math.max(1, fps * 1.35)))
       : 1;
-  const visibleCount = Math.max(
-    2,
-    Math.round(beat0DrawT * years.length)
-  );
+  const revealClipW = PLOT_W * beat0RevealT;
 
-  // Build cumulative stacked polygons
-  const n = visibleCount;
+  // Build cumulative stacked polygons across all quarters
+  const n = years.length;
   const prevTop = new Array<number>(n).fill(0);
   const layerPolygons: {
     layer: CohortLayer;
     idx: number;
     path: string;
     midEndY: number;
-    topEndY: number;
     alpha: number;
   }[] = [];
 
@@ -139,8 +148,7 @@ export const StackedAreaZoom: React.FC<StackedAreaZoomProps> = ({
       idx,
       path,
       midEndY: (endBotY + endTopY) / 2,
-      topEndY: endTopY,
-      alpha: idx === activeStage ? clamp01(scale * 1.4) : 1,
+      alpha: idx === 0 ? clamp01(beat0RevealT * 1.6) : clamp01(scale * 1.4),
     });
 
     for (let i = 0; i < n; i++) {
@@ -148,12 +156,11 @@ export const StackedAreaZoom: React.FC<StackedAreaZoomProps> = ({
     }
   }
 
-  // Prevent right-side label collisions by enforcing a minimum 34px vertical gap
+  // Prevent right-side label collisions with minimum 38px vertical separation
   const labelPositions = layerPolygons.map((lp) => ({
     ...lp,
     labelY: Math.min(PLOT.bottom - 8, lp.midEndY),
   }));
-  // Sort bottom-to-top (largest Y first) and push higher labels upward if colliding
   labelPositions.sort((a, b) => b.labelY - a.labelY);
   for (let i = 1; i < labelPositions.length; i++) {
     if (labelPositions[i - 1].labelY - labelPositions[i].labelY < 38) {
@@ -161,7 +168,13 @@ export const StackedAreaZoom: React.FC<StackedAreaZoomProps> = ({
     }
   }
 
-  const ticks = niceTicks(layers[activeStage].yMaxTarget);
+  // Cross-fade previous and current Y-axis gridlines so ticks glide smoothly instead of snapping
+  const prevTicks = activeStage > 0 ? niceTicks(prevYMax).filter((t) => t > 0) : [];
+  const currTicks = niceTicks(targetYMax).filter((t) => t > 0);
+  const labelFadeT =
+    activeStage === 0
+      ? easeOutCubic(clamp01((beat0RevealT - 0.65) / 0.35))
+      : easeOutCubic(clamp01((stageT - 0.35) / 0.65));
 
   return (
     <ChartFrame
@@ -171,19 +184,31 @@ export const StackedAreaZoom: React.FC<StackedAreaZoomProps> = ({
       badge={layers[activeStage].cumulativeBadge}
     >
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
-        {/* Horizontal gridlines */}
-        {ticks.map((tick) => {
+        <defs>
+          <clipPath id="plotClip">
+            <rect
+              x={PLOT.left}
+              y={PLOT.top - 24}
+              width={revealClipW + 2}
+              height={PLOT_H + 26}
+            />
+          </clipPath>
+        </defs>
+
+        {/* Outgoing Y ticks (gliding downward + fading out) */}
+        {prevTicks.map((tick) => {
           const y = toY(tick);
-          if (y < PLOT.top - 16 || y > PLOT.bottom + 4) return null;
+          const opacity = (1 - stageT) * 0.9;
+          if (opacity <= 0.02 || y < PLOT.top - 10 || y > PLOT.bottom - 14) return null;
           return (
-            <g key={tick}>
+            <g key={`prev-${tick}`} opacity={opacity}>
               <line
                 x1={PLOT.left}
                 x2={PLOT.right}
                 y1={y}
                 y2={y}
-                stroke={tick === 0 ? THEME.colors.ink : THEME.colors.grid}
-                strokeWidth={tick === 0 ? 1.75 : 1}
+                stroke={THEME.colors.grid}
+                strokeWidth={1}
               />
               <text
                 x={PLOT.left - 14}
@@ -201,41 +226,99 @@ export const StackedAreaZoom: React.FC<StackedAreaZoomProps> = ({
           );
         })}
 
-        {/* Stacked area layers */}
-        {layerPolygons.map((lp) => (
-          <path
-            key={lp.layer.id}
-            d={lp.path}
-            fill={lp.layer.color}
-            opacity={lp.alpha}
-          />
-        ))}
+        {/* Incoming / active Y ticks (gliding into position + fading in) */}
+        {currTicks.map((tick) => {
+          const y = toY(tick);
+          const opacity = activeStage === 0 ? 1 : stageT;
+          if (opacity <= 0.02 || y < PLOT.top - 10 || y > PLOT.bottom - 14) return null;
+          return (
+            <g key={`curr-${tick}`} opacity={opacity}>
+              <line
+                x1={PLOT.left}
+                x2={PLOT.right}
+                y1={y}
+                y2={y}
+                stroke={THEME.colors.grid}
+                strokeWidth={1}
+              />
+              <text
+                x={PLOT.left - 14}
+                y={y + 6}
+                textAnchor="end"
+                fill={THEME.colors.muted}
+                fontSize={19}
+                fontWeight={500}
+                fontFamily={THEME.fonts.sans}
+                style={{ fontVariantNumeric: "tabular-nums" }}
+              >
+                {formatDollarAxis(tick)}
+              </text>
+            </g>
+          );
+        })}
+
+        {/* Baseline $0 axis */}
+        <line
+          x1={PLOT.left}
+          x2={PLOT.right}
+          y1={PLOT.bottom}
+          y2={PLOT.bottom}
+          stroke={THEME.colors.ink}
+          strokeWidth={1.75}
+        />
+        <text
+          x={PLOT.left - 14}
+          y={PLOT.bottom + 6}
+          textAnchor="end"
+          fill={THEME.colors.muted}
+          fontSize={19}
+          fontWeight={500}
+          fontFamily={THEME.fonts.sans}
+          style={{ fontVariantNumeric: "tabular-nums" }}
+        >
+          $0
+        </text>
+
+        {/* Stacked area layers (clipped cleanly during Beat 0 horizontal reveal) */}
+        <g clipPath="url(#plotClip)">
+          {layerPolygons.map((lp) => (
+            <path
+              key={lp.layer.id}
+              d={lp.path}
+              fill={lp.layer.color}
+              opacity={lp.alpha}
+            />
+          ))}
+        </g>
 
         {/* Right-side cohort labels */}
-        {labelPositions.map((lp) => (
-          <g key={lp.layer.id} opacity={lp.alpha}>
-            <line
-              x1={PLOT.right + 4}
-              x2={PLOT.right + 14}
-              y1={lp.midEndY}
-              y2={lp.labelY}
-              stroke={lp.layer.color}
-              strokeWidth={1.5}
-              opacity={0.6}
-            />
-            <text
-              x={PLOT.right + 20}
-              y={lp.labelY + 6}
-              fill={lp.layer.color}
-              fontSize={19}
-              fontWeight={700}
-              fontFamily={THEME.fonts.sans}
-              style={{ fontVariantNumeric: "tabular-nums" }}
-            >
-              {lp.layer.name}: {lp.layer.endLabel}
-            </text>
-          </g>
-        ))}
+        {labelPositions.map((lp) => {
+          const op = lp.idx === activeStage ? labelFadeT : 1;
+          return (
+            <g key={lp.layer.id} opacity={op}>
+              <line
+                x1={PLOT.right + 4}
+                x2={PLOT.right + 14}
+                y1={lp.midEndY}
+                y2={lp.labelY}
+                stroke={lp.layer.color}
+                strokeWidth={1.5}
+                opacity={0.6}
+              />
+              <text
+                x={PLOT.right + 20}
+                y={lp.labelY + 6}
+                fill={lp.layer.color}
+                fontSize={19}
+                fontWeight={700}
+                fontFamily={THEME.fonts.sans}
+                style={{ fontVariantNumeric: "tabular-nums" }}
+              >
+                {lp.layer.name}: {lp.layer.endLabel}
+              </text>
+            </g>
+          );
+        })}
 
         {/* X axis ticks */}
         {xTicks.map((yr) => {
