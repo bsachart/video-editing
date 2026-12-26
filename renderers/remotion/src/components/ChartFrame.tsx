@@ -20,6 +20,7 @@ interface ChartFrameProps {
 /**
  * Shared editorial chrome for every chart primitive.
  * Keeps typography, margins, and attribution identical across all projects.
+ * Places optional badge as a compact kicker so titles always get full width.
  */
 export const ChartFrame: React.FC<ChartFrameProps> = ({
   title,
@@ -57,50 +58,44 @@ export const ChartFrame: React.FC<ChartFrameProps> = ({
           display: "flex",
           flexDirection: "column",
           justifyContent: "flex-start",
-          gap: 12,
+          gap: 10,
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-start",
-            gap: 24,
-          }}
-        >
-          <h1
-            style={{
-              margin: 0,
-              fontFamily: THEME.fonts.display,
-              fontWeight: 600,
-              fontSize: 52,
-              lineHeight: 1.08,
-              letterSpacing: "-0.015em",
-              color: THEME.colors.ink,
-              maxWidth: badge ? 700 : 928,
-            }}
-          >
-            {title}
-          </h1>
-          {badge ? (
-            <div
+        {badge ? (
+          <div style={{ display: "flex" }}>
+            <span
               style={{
-                flexShrink: 0,
-                padding: "8px 16px",
-                borderRadius: 6,
+                padding: "5px 12px",
+                borderRadius: 4,
                 backgroundColor: THEME.colors.ink,
                 color: THEME.colors.bg,
-                fontSize: 19,
+                fontSize: 16,
                 fontWeight: 600,
                 fontVariantNumeric: "tabular-nums",
-                letterSpacing: "0.01em",
-                marginTop: 6,
+                letterSpacing: "0.02em",
+                textTransform: "uppercase",
               }}
             >
               {badge}
-            </div>
-          ) : null}
-        </div>
+            </span>
+          </div>
+        ) : null}
+
+        <h1
+          style={{
+            margin: 0,
+            fontFamily: THEME.fonts.display,
+            fontWeight: 600,
+            fontSize: 50,
+            lineHeight: 1.08,
+            letterSpacing: "-0.015em",
+            color: THEME.colors.ink,
+            maxWidth: 928,
+            textWrap: "balance",
+          }}
+        >
+          {title}
+        </h1>
         <p
           style={{
             margin: 0,
@@ -108,6 +103,7 @@ export const ChartFrame: React.FC<ChartFrameProps> = ({
             fontWeight: 500,
             color: THEME.colors.muted,
             lineHeight: 1.35,
+            textWrap: "balance",
           }}
         >
           {subtitle}

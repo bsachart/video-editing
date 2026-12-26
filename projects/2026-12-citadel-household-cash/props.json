@@ -1,6 +1,6 @@
 {
-  "title": "U.S. household cash is back to 13%\u2014near a 74-year low",
-  "subtitle": "Household cash as a share of financial assets, 1952-Q1 to 2026-Q3 (%)",
+  "title": "U.S. household cash falls to 13%, near a 70-year low",
+  "subtitle": "Share of household financial assets, 1952\u20132026",
   "source": {
     "publisher": "Citadel Securities",
     "title": "Who Owns the Market? The Marginal Buyer in 2027",
@@ -26,8 +26,7 @@
     2020
   ],
   "referenceLine": {
-    "value": 13.12,
-    "label": "2026-Q3: 13.1%"
+    "value": 13.12
   },
   "callout": null,
   "annotations": [

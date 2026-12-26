@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch official Federal Reserve Z.1 series from FRED and build Remotion props.json files."""
+"""Fetch official Federal Reserve Z.1 series from FRED and build Remotion props JSON files."""
 
 from __future__ import annotations
 
@@ -67,16 +67,18 @@ def build_foreign_share() -> None:
     start, end = points[0], points[-1]
     delta = round(end["value"] - start["value"], 1)
     props = {
-        "title": f"Foreign investors now own {round(end['value'])}% of U.S. stocks",
-        "subtitle": f"Foreign investors' share of U.S. corporate equities, {start['label']} to {end['label']} (%)",
+        "title": f"Foreign investors own {round(end['value'])}% of U.S. stocks",
+        "subtitle": "Share of U.S. stock market, 2000–2026",
         "source": SOURCE,
         "unit": "%",
         "yMin": 0,
         "yMax": 20,
         "yTicks": [0, 5, 10, 15, 20],
         "xTicks": [2005, 2010, 2015, 2020, 2025],
+        "referenceLine": None,
+        "annotations": [],
         "callout": {
-            "startLabel": f"{start['label']}: {round(start['value'])}%",
+            "startLabel": f"2000: {start['value']:.1f}%",
             "deltaLabel": f"+{delta:.0f} pp",
         },
         "series": [{"role": "ink", "points": points}],
@@ -96,10 +98,10 @@ def build_foreign_purchases() -> None:
         value_label = None
         if i == len(dates) - 2:
             role = "ink"
-            value_label = f"{'+' if val_b >= 0 else '−'}${abs(round(val_b))}B"
+            value_label = f"Q2: {'+' if val_b >= 0 else '−'}${abs(round(val_b))}B"
         elif i == len(dates) - 1:
             role = "accent"
-            value_label = f"{'+' if val_b >= 0 else '−'}${abs(round(val_b))}B"
+            value_label = f"Q3: {'+' if val_b >= 0 else '−'}${abs(round(val_b))}B"
         bar = {"label": label, "year": year, "value": val_b, "role": role}
         if value_label:
             bar["valueLabel"] = value_label
@@ -107,16 +109,16 @@ def build_foreign_purchases() -> None:
 
     last4_sum = round(sum(b["value"] for b in bars[-4:]))
     props = {
-        "title": f"Foreign investors bought ${last4_sum}B of U.S. stocks in 4 quarters",
-        "subtitle": f"Foreign investors' net purchases of corporate equities, {bars[0]['label']} to {bars[-1]['label']} ($B)",
+        "title": f"Foreign investors bought ${last4_sum}B of U.S. stocks in a year",
+        "subtitle": "Quarterly net purchases, 2005–2026",
         "source": SOURCE,
         "unitPrefix": "$",
         "unitSuffix": "B",
         "yMin": -300,
         "yMax": 500,
-        "yTicks": [-300, -200, -100, 0, 100, 200, 300, 400, 500],
+        "yTicks": [-200, 0, 200, 400],
         "xTicks": [2005, 2010, 2015, 2020, 2025],
-        "band": {"lastN": 4, "label": f"Last four quarters: +${last4_sum}B"},
+        "band": {"lastN": 4, "label": f"Trailing 4Q: +${last4_sum}B"},
         "bars": bars,
     }
     write_json(ROOT / "projects/2026-12-citadel-foreign-ownership/props-purchases.json", props)
@@ -144,18 +146,15 @@ def build_household_cash() -> None:
     peak = max(points, key=lambda p: p["value"])
     end = points[-1]
     props = {
-        "title": f"U.S. household cash is back to {round(end['value'])}%—near a 74-year low",
-        "subtitle": f"Household cash as a share of financial assets, {points[0]['label']} to {end['label']} (%)",
+        "title": f"U.S. household cash falls to {round(end['value'])}%, near a 70-year low",
+        "subtitle": "Share of household financial assets, 1952–2026",
         "source": SOURCE,
         "unit": "%",
         "yMin": 10,
         "yMax": 26,
         "yTicks": [10, 15, 20, 25],
         "xTicks": [1960, 1970, 1980, 1990, 2000, 2010, 2020],
-        "referenceLine": {
-            "value": end["value"],
-            "label": f"{end['label']}: {end['value']:.1f}%",
-        },
+        "referenceLine": {"value": end["value"]},
         "callout": None,
         "annotations": [
             {"x": peak["x"], "value": peak["value"], "label": f"{int(peak['x'])} peak: {peak['value']:.1f}%"}
@@ -181,8 +180,8 @@ def build_household_equities_nw() -> None:
     dotcom = max((p for p in points if 1998 <= p["x"] <= 2002), key=lambda p: p["value"])
     end = points[-1]
     props = {
-        "title": f"Stocks now make up {end['value']:.1f}% of U.S. household net worth",
-        "subtitle": f"Direct and indirect corporate equities as a share of household net worth, {points[0]['label']} to {end['label']} (%)",
+        "title": f"Stocks reach {round(end['value'])}% of U.S. household net worth",
+        "subtitle": "Direct and indirect stock holdings, 1952–2026",
         "source": SOURCE,
         "unit": "%",
         "yMin": 0,
@@ -215,8 +214,8 @@ def build_etf_vs_mutual() -> None:
 
     gap = round(mf_pts[-1]["value"] - etf_pts[-1]["value"], 1)
     props = {
-        "title": f"ETFs are now within {gap:.1f} pp of mutual funds' stock share",
-        "subtitle": f"Share of U.S. corporate equities held by mutual funds vs. ETFs, {mf_pts[0]['label']} to {mf_pts[-1]['label']} (%)",
+        "title": f"ETFs close to within {round(gap)} points of mutual funds",
+        "subtitle": "Share of U.S. stocks held, 1993–2026",
         "source": SOURCE,
         "unit": "%",
         "yMin": 0,
@@ -246,18 +245,19 @@ def build_net_issuance() -> None:
         value_label = None
         if i == len(dates) - 2:
             role = "ink"
-            value_label = f"{'+' if val_b >= 0 else '−'}${abs(round(val_b))}B"
+            value_label = f"Q2: {'+' if val_b >= 0 else '−'}${abs(round(val_b))}B"
         elif i == len(dates) - 1:
             role = "accent"
-            value_label = f"{'+' if val_b >= 0 else '−'}${abs(round(val_b))}B"
+            value_label = f"Q3: {'+' if val_b >= 0 else '−'}${abs(round(val_b))}B"
         bar = {"label": label, "year": year, "value": val_b, "role": role}
         if value_label:
             bar["valueLabel"] = value_label
         bars.append(bar)
 
+    q3_abs = abs(round(bars[-1]["value"]))
     props = {
-        "title": f"Corporate buybacks snapped back to {bars[-1].get('valueLabel', '')}",
-        "subtitle": f"Nonfinancial corporate net equity issuance, {bars[0]['label']} to {bars[-1]['label']} ($B/quarter)",
+        "title": f"U.S. companies bought back ${q3_abs}B net in Q3",
+        "subtitle": "Quarterly net stock issuance (negative = buybacks), 2005–2026",
         "source": SOURCE,
         "unitPrefix": "$",
         "unitSuffix": "B",

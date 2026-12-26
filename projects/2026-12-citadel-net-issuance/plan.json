@@ -1,14 +1,14 @@
 {
   "id": "2026-12-citadel-net-issuance",
-  "title": "Corporate buybacks vanished for one quarter—then snapped back to -$137B",
+  "title": "U.S. companies bought back $137B net in Q3",
   "subtitle": "Nonfinancial corporate net equity issuance, Q1 2005 to Q3 2026 ($B per quarter)",
   "shape": "short",
   "genres": ["news"],
   "chart_type": "diverging_bar",
   "verdict": "fix",
   "review_required": true,
-  "point": "After two decades of steady net buybacks, U.S. corporate net equity issuance briefly flipped positive (+$61B) before snapping back to -$137B in Q3 2026.",
-  "hook_line": "For 20 years, U.S. companies bought back shares almost every quarter. Then 2026 whipsawed.",
+  "point": "After two decades of net buybacks, U.S. corporate net stock issuance turned positive (+$61B) in Q2 2026 before returning to -$137B in Q3 2026.",
+  "hook_line": "For 20 years, U.S. companies bought back shares almost every quarter. In Q3 2026, net buybacks reached $137B.",
   "rules": ["P1", "P3", "P4", "SH1", "SH4", "SH6", "N4", "N7", "N8", "H4"],
   "format": {
     "width": 1080,

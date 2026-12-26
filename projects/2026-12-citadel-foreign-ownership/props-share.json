@@ -1,6 +1,6 @@
 {
-  "title": "Foreign investors now own 18% of U.S. stocks",
-  "subtitle": "Foreign investors' share of U.S. corporate equities, 2000-Q1 to 2026-Q3 (%)",
+  "title": "Foreign investors own 18% of U.S. stocks",
+  "subtitle": "Share of U.S. stock market, 2000\u20132026",
   "source": {
     "publisher": "Citadel Securities",
     "title": "Who Owns the Market? The Marginal Buyer in 2027",
@@ -24,8 +24,10 @@
     2020,
     2025
   ],
+  "referenceLine": null,
+  "annotations": [],
   "callout": {
-    "startLabel": "2000-Q1: 7%",
+    "startLabel": "2000: 7.2%",
     "deltaLabel": "+11 pp"
   },
   "series": [

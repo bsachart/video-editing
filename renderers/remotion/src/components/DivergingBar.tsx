@@ -68,6 +68,7 @@ export const DivergingBar: React.FC<DivergingBarProps> = ({
   );
 
   const formatTick = (v: number) => {
+    if (v === 0) return `${unitPrefix}0`;
     const sign = v < 0 ? "−" : "";
     return `${sign}${unitPrefix}${Math.abs(v)}${unitSuffix}`;
   };
@@ -166,7 +167,7 @@ export const DivergingBar: React.FC<DivergingBarProps> = ({
                   textAnchor={i === bars.length - 1 ? "start" : "middle"}
                   dx={i === bars.length - 1 ? 8 : 0}
                   fill={fill}
-                  fontSize={22}
+                  fontSize={20}
                   fontWeight={700}
                   fontFamily={THEME.fonts.sans}
                   opacity={labelAlpha}

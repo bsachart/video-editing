@@ -15,7 +15,7 @@ fi
 
 mkdir -p "$ROOT/output"
 
-echo "==> 3. Rendering static PNGs (final frame)..."
+echo "==> 3. Rendering static PNGs..."
 npx remotion still LineChart "$ROOT/output/01-foreign-share.png" \
   --frame=419 --props="$ROOT/projects/2026-12-citadel-foreign-ownership/props-share.json"
 
@@ -34,8 +34,17 @@ npx remotion still LineChart "$ROOT/output/05-etf-vs-mutual.png" \
 npx remotion still DivergingBar "$ROOT/output/06-net-issuance.png" \
   --frame=419 --props="$ROOT/projects/2026-12-citadel-net-issuance/props.json"
 
+npx remotion still ClusteredBar "$ROOT/output/07-net-worth-q1-q3.png" \
+  --frame=0 --props="$ROOT/projects/2026-12-citadel-net-worth-q1-q3/props-cumulative.json"
+
+npx remotion still StackedAreaZoom "$ROOT/output/08-wealth-cohorts-final.png" \
+  --frame=650 --props="$ROOT/projects/2026-12-citadel-wealth-cohorts/props.json"
+
 echo "==> 4. Rendering animated MP4s..."
 npx remotion render LineChart "$ROOT/output/01-foreign-share.mp4" \
   --props="$ROOT/projects/2026-12-citadel-foreign-ownership/props-share.json"
+
+npx remotion render StackedAreaZoom "$ROOT/output/08-wealth-cohorts-zoom.mp4" \
+  --props="$ROOT/projects/2026-12-citadel-wealth-cohorts/props.json"
 
 echo "==> Done! Outputs in $ROOT/output/"

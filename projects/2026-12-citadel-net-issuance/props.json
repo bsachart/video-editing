@@ -1,6 +1,6 @@
 {
-  "title": "Corporate buybacks snapped back to \u2212$137B",
-  "subtitle": "Nonfinancial corporate net equity issuance, 2005-Q1 to 2026-Q3 ($B/quarter)",
+  "title": "U.S. companies bought back $137B net in Q3",
+  "subtitle": "Quarterly net stock issuance (negative = buybacks), 2005\u20132026",
   "source": {
     "publisher": "Citadel Securities",
     "title": "Who Owns the Market? The Marginal Buyer in 2027",
@@ -542,14 +542,14 @@
       "year": 2026.25,
       "value": 60.8,
       "role": "ink",
-      "valueLabel": "+$61B"
+      "valueLabel": "Q2: +$61B"
     },
     {
       "label": "2026-Q3",
       "year": 2026.5,
       "value": -137.0,
       "role": "accent",
-      "valueLabel": "\u2212$137B"
+      "valueLabel": "Q3: \u2212$137B"
     }
   ]
 }

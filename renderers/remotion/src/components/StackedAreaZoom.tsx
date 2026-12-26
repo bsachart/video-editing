@@ -44,7 +44,7 @@ function niceTicks(yMax: number): number[] {
   if (yMax <= 1.2) return [0, 0.25, 0.5, 0.75, 1.0];
   if (yMax <= 12) return [0, 2, 4, 6, 8, 10];
   if (yMax <= 45) return [0, 10, 20, 30, 40];
-  return [0, 20, 40, 60];
+  return [0, 20, 40, 60, 80];
 }
 
 export const StackedAreaZoom: React.FC<StackedAreaZoomProps> = ({

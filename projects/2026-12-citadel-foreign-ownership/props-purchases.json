@@ -1,6 +1,6 @@
 {
-  "title": "Foreign investors bought $773B of U.S. stocks in 4 quarters",
-  "subtitle": "Foreign investors' net purchases of corporate equities, 2005-Q1 to 2026-Q3 ($B)",
+  "title": "Foreign investors bought $773B of U.S. stocks in a year",
+  "subtitle": "Quarterly net purchases, 2005\u20132026",
   "source": {
     "publisher": "Citadel Securities",
     "title": "Who Owns the Market? The Marginal Buyer in 2027",
@@ -12,15 +12,10 @@
   "yMin": -300,
   "yMax": 500,
   "yTicks": [
-    -300,
     -200,
-    -100,
     0,
-    100,
     200,
-    300,
-    400,
-    500
+    400
   ],
   "xTicks": [
     2005,
@@ -31,7 +26,7 @@
   ],
   "band": {
     "lastN": 4,
-    "label": "Last four quarters: +$773B"
+    "label": "Trailing 4Q: +$773B"
   },
   "bars": [
     {
@@ -549,14 +544,14 @@
       "year": 2026.25,
       "value": 406.8,
       "role": "ink",
-      "valueLabel": "+$407B"
+      "valueLabel": "Q2: +$407B"
     },
     {
       "label": "2026-Q3",
       "year": 2026.5,
       "value": 193.8,
       "role": "accent",
-      "valueLabel": "+$194B"
+      "valueLabel": "Q3: +$194B"
     }
   ]
 }

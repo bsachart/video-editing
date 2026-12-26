@@ -1,13 +1,13 @@
 {
   "id": "2026-12-citadel-foreign-ownership",
-  "title": "Foreign investors now own 18% of U.S. stocks—and just bought $773B in 4 quarters",
+  "title": "Foreign investors own 18% of U.S. stocks and bought $773B in a year",
   "shape": "short",
   "genres": ["news"],
   "outputs": ["still", "video"],
   "verdict": "fix",
   "review_required": true,
-  "point": "Foreign ownership of U.S. corporate equities more than doubled from 7% (Q1 2000) to 18% (Q3 2026), fueled by +$773B of net purchases over the last four quarters.",
-  "hook_line": "Foreign investors now own 18% of the U.S. stock market—and added $773B in the last four quarters.",
+  "point": "Foreign ownership of U.S. stocks rose from 7.3% in 2000 to 18.1% in 2026, with +$773B of net purchases over the last four quarters.",
+  "hook_line": "Foreign investors own 18% of U.S. stocks and added $773B in the last four quarters.",
   "rules": ["P1", "P3", "P4", "SH1", "SH4", "SH6", "N4", "N7", "N8", "H4"],
   "format": {
     "width": 1080,

@@ -1,6 +1,6 @@
 {
-  "title": "Top 1% holds 47% of U.S. household stocks; Bottom 50% holds 0.4%",
-  "subtitle": "Household corporate equities & mutual fund holdings by wealth cohort, 1989:Q3 to 2026:Q3 (nominal)",
+  "title": "Top 1% owns 47% of household stocks; bottom 50% owns 0.4%",
+  "subtitle": "Stocks and mutual funds by wealth tier, 1989–2026 (nominal)",
   "source": {
     "publisher": "Citadel Securities",
     "title": "Who Owns the Market? The Marginal Buyer in 2027",
@@ -652,7 +652,7 @@
       "cumulativeBadge": "All 100% of households",
       "color": "#16181D",
       "endLabel": "$30.5T (47%)",
-      "yMaxTarget": 70,
+      "yMaxTarget": 80,
       "values": [
         0.8955,
         0.9212,
